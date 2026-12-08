@@ -2,18 +2,27 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   static const Color navy = Color(0xFF000080);
-  static const Color navyFade = Color(0xFF1F1F99); // #000080 থেকে সামান্য ফেইড
+  static const Color navyMid = Color(0xFF434CA8);
+  static const Color navySoftWhite = Color(0xFFEEF2FF); // সাদার দিকে নরম ফেইড
   static const Color pink = Color(0xFFEC4899);
   static const Color pinkSoft = Color(0xFFFDF2F8);
   static const Color pinkBorder = Color(0xFFFBCFE8);
-  static const Color bgLight = Color(0xFFF6F7FB);
+  static const Color bgLight = Color(0xFFF7F8FC);
   static const Color textDark = Color(0xFF1E293B);
 
-  // মূল #000080 থেকে সামান্য ফেইড গ্রেডিয়েন্ট
+  // সাব-স্ক্রিনের অ্যাপবারের জন্য হালকা ফেইড গ্রেডিয়েন্ট
   static const LinearGradient navySubtleGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [navy, navyFade],
+    colors: [navy, navyMid],
+  );
+
+  // হোম স্ক্রিনের মার্জড হেডারের জন্য #000080 থেকে সাদার দিকে নরম ফেইড গ্রেডিয়েন্ট
+  static const LinearGradient heroHeaderGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [navy, Color(0xFF39439C), Color(0xFF8E97D8), navySoftWhite],
+    stops: [0.0, 0.42, 0.78, 1.0],
   );
 
   static ThemeData get lightTheme {
@@ -32,7 +41,6 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
       ),
-      // কালপুরুষ ফন্টের জন্য আরামদায়ক সাইজ ও লাইন-হাইট
       textTheme: const TextTheme(
         bodyLarge: TextStyle(fontSize: 16.5, height: 1.45, color: textDark),
         bodyMedium: TextStyle(fontSize: 15, height: 1.45, color: textDark),
