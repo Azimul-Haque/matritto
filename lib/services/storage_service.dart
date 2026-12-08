@@ -54,7 +54,7 @@ class StorageService {
   }
 
   // কিক কাউন্টার লগ
-  static Future<List>> getKickLogs() async {
+  static Future<List<Map<String, dynamic>>> getKickLogs() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kicksKey);
     if (raw == null) return [];
