@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/storage_service.dart';
 import '../utils/bangla_helper.dart';
 
@@ -10,7 +11,7 @@ class HealthLogScreen extends StatefulWidget {
 }
 
 class _HealthLogScreenState extends State<HealthLogScreen> {
-  List> _logs = [];
+  List<Map<String, dynamic>> _logs = [];
 
   @override
   void initState() {
@@ -71,7 +72,8 @@ class _HealthLogScreenState extends State<HealthLogScreen> {
           ),
           FilledButton(
             onPressed: () async {
-              if (weightController.text.isEmpty && noteController.text.isEmpty) {
+              if (weightController.text.isEmpty &&
+                  noteController.text.isEmpty) {
                 return;
               }
               await StorageService.addHealthLog({
