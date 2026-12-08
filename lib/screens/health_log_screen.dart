@@ -20,7 +20,7 @@ class _HealthLogScreenState extends State<HealthLogScreen> {
   }
 
   Future<void> _loadLogs() async {
-    final data = await StorageService().getHealthLogs();
+    final data = await StorageService.getHealthLogs();
     setState(() => _logs = data);
   }
 
