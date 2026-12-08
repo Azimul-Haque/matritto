@@ -15,7 +15,7 @@
     </queries>
 
     <application
-        android:label="মা ও শিশু ট্র্যাকার"
+        android:label="মাতৃত্ব (Matritto)"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         
