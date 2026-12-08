@@ -22,8 +22,8 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
   }
 
   Future<void> _loadData() async {
-    final bag = await StorageService().getHospitalBag();
-    final contacts = await StorageService().getEmergencyContacts();
+    final bag = await StorageService.getHospitalBag();
+    final contacts = await StorageService.getEmergencyContacts();
     setState(() {
       _bagItems = bag;
       _contacts = contacts;
