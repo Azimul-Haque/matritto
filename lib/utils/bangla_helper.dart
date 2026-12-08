@@ -83,4 +83,34 @@ class BanglaHelper {
       'progress': progressPercent,
     };
   }
+
+  // বাংলা প্রমিত সংক্ষিপ্ত পূরণবাচক সংখ্যা (১ম, ২য়, ৩য় ... ১১তম, ৪০তম)
+  static String toBanglaOrdinal(int number) {
+    if (number <= 0) return toBanglaNumber(number);
+
+    switch (number) {
+      case 1:
+        return '১ম';
+      case 2:
+        return '২য়';
+      case 3:
+        return '৩য়';
+      case 4:
+        return '৪র্থ';
+      case 5:
+        return '৫ম';
+      case 6:
+        return '৬ষ্ঠ';
+      case 7:
+        return '৭ম';
+      case 8:
+        return '৮ম';
+      case 9:
+        return '৯ম';
+      case 10:
+        return '১০ম';
+      default:
+        return '${toBanglaNumber(number)}তম';
+    }
+  }
 }
