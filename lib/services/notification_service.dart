@@ -122,7 +122,7 @@ class NotificationService {
           priority: Priority.high,
         );
 
-    await _notificationsPlugin.show(
+    await _notifications.show(
       99901,
       'মাতৃত্ব • টেস্ট বার্তা',
       'অভিনন্দন! আপনার নোটিফিকেশন সিস্টেম সঠিকভাবে কাজ করছে।',
@@ -141,7 +141,7 @@ class NotificationService {
           priority: Priority.high,
         );
 
-    await _notificationsPlugin.zonedSchedule(
+    await _notifications.zonedSchedule(
       99902,
       'মাতৃত্ব • শিডিউলড টেস্ট',
       '১০ সেকেন্ড পরের ব্যাকগ্রাউন্ড রিমাইন্ডার সফলভাবে কাজ করেছে!',
@@ -153,7 +153,7 @@ class NotificationService {
 
   // ৩. OS-এ কয়টি ভবিষ্যৎ নোটিফিকেশন জমা আছে তা দেখা
   static Future<int> getPendingNotificationCount() async {
-    final List<PendingNotificationRequest> pending = await _notificationsPlugin
+    final List<PendingNotificationRequest> pending = await _notifications
         .pendingNotificationRequests();
     return pending.length;
   }
