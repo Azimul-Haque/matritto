@@ -117,9 +117,9 @@ class StorageService {
     return Map<String, String>.from(jsonDecode(raw));
   }
 
-  static Future<void> saveEmergencyContacts(
+  static Future<bool> saveEmergencyContacts(
       Map<String, String> contacts) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_emergencyKey, jsonEncode(contacts));
+    return prefs.setString(_emergencyKey, jsonEncode(contacts));
   }
 }
