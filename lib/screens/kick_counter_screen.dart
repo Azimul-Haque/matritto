@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/bangla_helper.dart';
@@ -14,7 +13,7 @@ class KickCounterScreen extends StatefulWidget {
 class _KickCounterScreenState extends State<KickCounterScreen> {
   int _currentKicks = 0;
   DateTime? _startTime;
-  List<Map<String, dynamic>> _logs = [];
+  List> _logs = [];
 
   @override
   void initState() {
@@ -63,8 +62,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
       builder: (context) => AlertDialog(
         title: const Text('রেকর্ড মুছে ফেলুন'),
         content: const Text(
-          'আপনি কি নিশ্চিতভাবে এই নড়াচড়ার রেকর্ডটি মুছে ফেলতে চান?',
-        ),
+            'আপনি কি নিশ্চিতভাবে এই নড়াচড়ার রেকর্ডটি মুছে ফেলতে চান?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -95,9 +93,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: AppTheme.navySubtleGradient,
-          ),
+          decoration: const BoxDecoration(gradient: AppTheme.navySubtleGradient),
         ),
         title: const Text(
           'শিশুর নড়াচড়া গণনা',
@@ -135,17 +131,14 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                             color: AppTheme.pink.withValues(alpha: 0.28),
                             blurRadius: 14,
                             spreadRadius: 3,
-                          ),
+                          )
                         ],
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.child_care,
-                            color: Colors.white,
-                            size: 38,
-                          ),
+                          const Icon(Icons.child_care,
+                              color: Colors.white, size: 38),
                           const SizedBox(height: 4),
                           Text(
                             '${BanglaHelper.toBanglaNumber(_currentKicks)} বার',
@@ -173,8 +166,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                       const SizedBox(width: 12),
                       FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppTheme.navy,
-                        ),
+                            backgroundColor: AppTheme.navy),
                         onPressed: _saveSession,
                         child: const Text('হিসাব সেভ করুন'),
                       ),
@@ -212,26 +204,20 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                           ),
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
-                            leading: CircleAvatar(
+                            leading: const CircleAvatar(
                               backgroundColor: AppTheme.pinkSoft,
-                              child: const Icon(
-                                Icons.favorite,
-                                color: AppTheme.pink,
-                                size: 20,
-                              ),
+                              child: Icon(Icons.favorite,
+                                  color: AppTheme.pink, size: 20),
                             ),
                             title: Text(
                               '${BanglaHelper.toBanglaNumber(item['kicks'])} বার নড়াচড়া (${BanglaHelper.toBanglaNumber(item['minutes'])} মিনিটে)',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
                             ),
                             subtitle: Text(item['date'] ?? ''),
                             trailing: IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline_rounded,
-                                color: Colors.redAccent,
-                              ),
+                              icon: const Icon(Icons.delete_outline_rounded,
+                                  color: Colors.redAccent),
                               tooltip: 'মুছে ফেলুন',
                               onPressed: () => _confirmDeleteKick(index),
                             ),
