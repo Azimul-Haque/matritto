@@ -142,11 +142,12 @@ class NotificationService {
         );
 
     await _notifications.zonedSchedule(
-      99902,
-      'মাতৃত্ব • শিডিউলড টেস্ট',
-      '১০ সেকেন্ড পরের ব্যাকগ্রাউন্ড রিমাইন্ডার সফলভাবে কাজ করেছে!',
-      tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)),
-      const NotificationDetails(android: androidDetails),
+      id: 99902,
+      title: 'মাতৃত্ব • শিডিউলড টেস্ট',
+      body: '১০ সেকেন্ড পরের ব্যাকগ্রাউন্ড রিমাইন্ডার সফলভাবে কাজ করেছে!',
+      scheduledDate: tz.TZDateTime.now(tz.local)
+          .add(const Duration(seconds: 10)),
+      notificationDetails: const NotificationDetails(android: androidDetails),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
