@@ -102,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'শুরু করতে শেষ মাসিকের প্রথম দিন (LMP) নির্বাচন করুন। অ্যাপটি স্বয়ংক্রিয়ভাবে সপ্তাহ, দিন ও সম্ভাব্য প্রসবের তারিখ হিসাব করবে।',
+                  'শুরু করতে আপনার শেষ মাসিকের প্রথম দিন (LMP) নির্বাচন করুন। অ্যাপটি স্বয়ংক্রিয়ভাবে সপ্তাহ, দিন ও সম্ভাব্য প্রসবের তারিখ হিসাব করবে।',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Color(0xFF475569), fontSize: 16),
                 ),
