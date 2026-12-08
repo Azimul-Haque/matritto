@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -15,10 +18,8 @@ class NotificationService {
     );
     const settings = InitializationSettings(android: androidSettings);
 
-    // v23+ অনুযায়ী settings এখন named parameter
     await _notifications.initialize(settings: settings);
 
-    // অ্যান্ড্রয়েড ১৩+ নোটিফিকেশন পারমিশন চাওয়া
     await _notifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -26,44 +27,85 @@ class NotificationService {
         ?.requestNotificationsPermission();
   }
 
-  // প্রতিদিন রাত ৯টায় ওষুধের রিমাইন্ডার সেট করা
-  static Future<void> scheduleDailyReminder({
-    required int hour,
-    required int minute,
-  }) async {
+  // দৈনিক ওষুধ রিমাইন্ডার + মাইলস্টোন নোটিফিকেশন শিডিউল করা
+  static Future<void> schedulePregnancyNotifications(DateTime lmpDate) async {
     await _notifications.cancelAll();
 
+    // ১. প্রতিদিন রাত ৯টায় ওষুধ ও যত্নের রিমাইন্ডার
     final now = tz.TZDateTime.now(tz.local);
-    var scheduledDate = tz.TZDateTime(
+    var dailyTime = tz.TZDateTime(
       tz.local,
       now.year,
       now.month,
       now.day,
-      hour,
-      minute,
+      21,
+      0,
     );
-
-    if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+    if (dailyTime.isBefore(now)) {
+      dailyTime = dailyTime.add(const Duration(days: 1));
     }
 
-    const androidDetails = AndroidNotificationDetails(
+    const dailyAndroidDetails = AndroidNotificationDetails(
       'daily_med_channel',
-      'ওষুধ ও যত্নের রিমাইন্ডার',
-      channelDescription: 'প্রতিদিনের ভিটামিন ও যত্নের নোটিফিকেশন',
+      'দৈনিক যত্ন ও ওষুধ',
+      channelDescription: 'প্রতিদিনের ভিটামিন ও পানি পানের রিমাইন্ডার',
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+
+    await _notifications.zonedSchedule(
+      id: 1,
+      title: 'আজকের ওষুধ ও যত্ন 💊',
+      body: 'আজকের আয়রন, ক্যালসিয়াম এবং পর্যাপ্ত পানি পান করা হয়েছে তো?',
+      scheduledDate: dailyTime,
+      notificationDetails: const NotificationDetails(
+        android: dailyAndroidDetails,
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+
+    // ২. JSON থেকে গুরুত্বপূর্ণ মেডিকেল মাইলস্টোনগুলো শিডিউল করা (সকাল ১০টায়)
+    final jsonString = await rootBundle.loadString(
+      'assets/data/milestone_notifications_bn.json',
+    );
+    final List<dynamic> milestones = jsonDecode(jsonString);
+
+    const milestoneAndroidDetails = AndroidNotificationDetails(
+      'milestone_channel',
+      'গুরুত্বপূর্ণ স্বাস্থ্য বার্তা',
+      channelDescription: 'আল্ট্রাসনোগ্রাম, টিকা ও সাপ্তাহিক মাইলস্টোন সতর্কতা',
       importance: Importance.max,
       priority: Priority.high,
     );
 
-    // v23+ অনুযায়ী সব প্যারামিটার named এবং uiLocalNotificationDateInterpretation বাদ দেওয়া হয়েছে
-    await _notifications.zonedSchedule(
-      id: 1,
-      title: 'ওষুধ ও ভিটামিনের সময় হয়েছে 💊',
-      body: 'আজকের আয়রন, ক্যালসিয়াম এবং পর্যাপ্ত পানি পান করা হয়েছে তো?',
-      scheduledDate: scheduledDate,
-      notificationDetails: const NotificationDetails(android: androidDetails),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+    for (var item in milestones) {
+      final int id = item['id'];
+      final int targetDay = item['day'];
+      final DateTime targetDate = lmpDate.add(Duration(days: targetDay - 1));
+
+      final scheduledMilestone = tz.TZDateTime(
+        tz.local,
+        targetDate.year,
+        targetDate.month,
+        targetDate.day,
+        10, // সকাল ১০টায় নোটিফিকেশন যাবে
+        0,
+      );
+
+      // শুধুমাত্র ভবিষ্যতের তারিখগুলো শিডিউল করা হবে
+      if (scheduledMilestone.isAfter(now)) {
+        await _notifications.zonedSchedule(
+          id: id,
+          title: 'মাতৃত্ব: ${item['title']}',
+          body: item['body'],
+          scheduledDate: scheduledMilestone,
+          notificationDetails: const NotificationDetails(
+            android: milestoneAndroidDetails,
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
+    }
   }
 }
