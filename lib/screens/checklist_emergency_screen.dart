@@ -613,6 +613,7 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                   onChanged: (bool val) =>
                       _toggleNotificationSetting('milestoneAlerts', val),
                 ),
+
                 const Divider(height: 1),
                 SwitchListTile(
                   activeThumbColor: AppTheme.pink,
