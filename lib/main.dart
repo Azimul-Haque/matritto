@@ -16,7 +16,7 @@ class MatrittoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const navyColor = Color(0xFF0F172A);
+    const royalNavy = Color(0xFF1E3A8A);
     const pinkColor = Color(0xFFEC4899);
 
     return MaterialApp(
@@ -35,10 +35,10 @@ class MatrittoApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: pinkColor,
           primary: pinkColor,
-          secondary: navyColor,
+          secondary: royalNavy,
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: navyColor,
+          backgroundColor: royalNavy,
           foregroundColor: Colors.white,
           elevation: 0,
         ),
