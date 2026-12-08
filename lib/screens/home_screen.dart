@@ -179,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Icons.health_and_safety_rounded,
               color: AppTheme.pink,
             ),
-            label: 'সহায়তা ও আরও',
+            label: 'সহায়িকা',
           ),
         ],
       ),
