@@ -14,7 +14,7 @@ class ChecklistEmergencyScreen extends StatefulWidget {
 }
 
 class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
-  List> _bagItems = >[];
+  List> _bagItems = [];
   Map<String, String> _contacts = <String, String>{};
   Map<String, bool> _notifPrefs = <String, bool>{
     'milestoneAlerts': true,
