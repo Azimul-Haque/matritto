@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
@@ -40,8 +41,7 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
         await StorageService.getSmartHospitalBag();
     final Map<String, String> contacts =
         await StorageService.getEmergencyContacts();
-    final Map<String, bool> notif =
-        await StorageService.getNotificationPrefs();
+    final Map<String, bool> notif = await StorageService.getNotificationPrefs();
     if (mounted) {
       setState(() {
         _bagItems = bag;
@@ -59,14 +59,18 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
   }
 
   void _editContactsDialog() {
-    final TextEditingController docName =
-        TextEditingController(text: _contacts['doctorName']);
-    final TextEditingController docPhone =
-        TextEditingController(text: _contacts['doctorPhone']);
-    final TextEditingController hospName =
-        TextEditingController(text: _contacts['hospitalName']);
-    final TextEditingController hospPhone =
-        TextEditingController(text: _contacts['hospitalPhone']);
+    final TextEditingController docName = TextEditingController(
+      text: _contacts['doctorName'],
+    );
+    final TextEditingController docPhone = TextEditingController(
+      text: _contacts['doctorPhone'],
+    );
+    final TextEditingController hospName = TextEditingController(
+      text: _contacts['hospitalName'],
+    );
+    final TextEditingController hospPhone = TextEditingController(
+      text: _contacts['hospitalPhone'],
+    );
 
     showDialog(
       context: context,
@@ -87,8 +91,9 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
               TextField(
                 controller: docPhone,
                 keyboardType: TextInputType.phone,
-                decoration:
-                    const InputDecoration(labelText: 'চিকিৎসকের মোবাইল নম্বর'),
+                decoration: const InputDecoration(
+                  labelText: 'চিকিৎসকের মোবাইল নম্বর',
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -99,8 +104,9 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
               TextField(
                 controller: hospPhone,
                 keyboardType: TextInputType.phone,
-                decoration:
-                    const InputDecoration(labelText: 'হাসপাতালের নম্বর'),
+                decoration: const InputDecoration(
+                  labelText: 'হাসপাতালের নম্বর',
+                ),
               ),
             ],
           ),
@@ -139,77 +145,80 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
       builder: (BuildContext context) => StatefulBuilder(
         builder: (BuildContext context, StateSetter setDialogState) =>
             AlertDialog(
-          title: const Text(
-            'নতুন প্রয়োজনীয় জিনিস যোগ করুন',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: titleController,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'আইটেমের নাম',
-                  hintText: 'যেমন: গরম পানির ফ্লাস্ক',
-                ),
+              title: const Text(
+                'নতুন প্রয়োজনীয় জিনিস যোগ করুন',
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 14),
-              const Text(
-                'ক্যাটাগরি নির্বাচন করুন:',
-                style: TextStyle(fontSize: 13.5, color: Colors.blueGrey),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: <String>['মায়ের জন্য', 'নবজাতকের জন্য', 'কাগজপত্র']
-                    .map((String cat) {
-                  final bool selected = pickedCategory == cat;
-                  return ChoiceChip(
-                    label: Text(cat),
-                    selected: selected,
-                    selectedColor: AppTheme.pinkSoft,
-                    labelStyle: TextStyle(
-                      color: selected ? AppTheme.pink : AppTheme.navy,
-                      fontWeight:
-                          selected ? FontWeight.bold : FontWeight.normal,
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: titleController,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: 'আইটেমের নাম',
+                      hintText: 'যেমন: গরম পানির ফ্লাস্ক',
                     ),
-                    onSelected: (_) =>
-                        setDialogState(() => pickedCategory = cat),
-                  );
-                }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'ক্যাটাগরি নির্বাচন করুন:',
+                    style: TextStyle(fontSize: 13.5, color: Colors.blueGrey),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children:
+                        <String>['মায়ের জন্য', 'নবজাতকের জন্য', 'কাগজপত্র'].map(
+                          (String cat) {
+                            final bool selected = pickedCategory == cat;
+                            return ChoiceChip(
+                              label: Text(cat),
+                              selected: selected,
+                              selectedColor: AppTheme.pinkSoft,
+                              labelStyle: TextStyle(
+                                color: selected ? AppTheme.pink : AppTheme.navy,
+                                fontWeight: selected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                              onSelected: (_) =>
+                                  setDialogState(() => pickedCategory = cat),
+                            );
+                          },
+                        ).toList(),
+                  ),
+                ],
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('বাতিল'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppTheme.navy),
-              onPressed: () async {
-                final String text = titleController.text.trim();
-                if (text.isEmpty) return;
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('বাতিল'),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: AppTheme.navy),
+                  onPressed: () async {
+                    final String text = titleController.text.trim();
+                    if (text.isEmpty) return;
 
-                final List<Map<String, dynamic>> updated =
-                  List<Map<String, dynamic>>.from(_bagItems);
-                updated.add(<String, dynamic>{
-                  'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                  'title': text,
-                  'category': pickedCategory,
-                  'checked': false,
-                  'isCustom': true,
-                });
-                await StorageService.saveSmartHospitalBag(updated);
-                if (context.mounted) Navigator.pop(context);
-                _loadData();
-              },
-              child: const Text('যোগ করুন'),
+                    final List<Map<String, dynamic>> updated =
+                        List<Map<String, dynamic>>.from(_bagItems);
+                    updated.add(<String, dynamic>{
+                      'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                      'title': text,
+                      'category': pickedCategory,
+                      'checked': false,
+                      'isCustom': true,
+                    });
+                    await StorageService.saveSmartHospitalBag(updated);
+                    if (context.mounted) Navigator.pop(context);
+                    _loadData();
+                  },
+                  child: const Text('যোগ করুন'),
+                ),
+              ],
             ),
-          ],
-        ),
       ),
     );
   }
@@ -244,24 +253,28 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
   @override
   Widget build(BuildContext context) {
     final int totalCount = _bagItems.length;
-    final int checkedCount =
-        _bagItems.where((Map<String, dynamic> e) => e['checked'] == true).length;
-    final double progressRatio =
-        totalCount == 0 ? 0.0 : checkedCount / totalCount;
+    final int checkedCount = _bagItems
+        .where((Map<String, dynamic> e) => e['checked'] == true)
+        .length;
+    final double progressRatio = totalCount == 0
+        ? 0.0
+        : checkedCount / totalCount;
     final int percent = (progressRatio * 100).round();
 
-    final List<Map<String, dynamic>> filteredItems =
-      _selectedCategory == 'সব'
+    final List<Map<String, dynamic>> filteredItems = _selectedCategory == 'সব'
         ? _bagItems
         : _bagItems
-            .where(
-                (Map<String, dynamic> e) => e['category'] == _selectedCategory)
-            .toList();
+              .where(
+                (Map<String, dynamic> e) => e['category'] == _selectedCategory,
+              )
+              .toList();
 
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: const BoxDecoration(gradient: AppTheme.heroHeaderGradient),
+          decoration: const BoxDecoration(
+            gradient: AppTheme.heroHeaderGradient,
+          ),
         ),
         title: const Text(
           'সহায়তা ও আরও',
@@ -316,10 +329,12 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
               subtitle: Text(_contacts['doctorPhone'] ?? ''),
               trailing: IconButton.filled(
                 style: IconButton.styleFrom(backgroundColor: Colors.green),
-                icon: const Icon(Icons.call_rounded,
-                    color: Colors.white, size: 22),
-                onPressed: () =>
-                    _makePhoneCall(_contacts['doctorPhone'] ?? ''),
+                icon: const Icon(
+                  Icons.call_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+                onPressed: () => _makePhoneCall(_contacts['doctorPhone'] ?? ''),
               ),
             ),
           ),
@@ -343,8 +358,11 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
               subtitle: Text(_contacts['hospitalPhone'] ?? ''),
               trailing: IconButton.filled(
                 style: IconButton.styleFrom(backgroundColor: Colors.green),
-                icon: const Icon(Icons.call_rounded,
-                    color: Colors.white, size: 22),
+                icon: const Icon(
+                  Icons.call_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
                 onPressed: () =>
                     _makePhoneCall(_contacts['hospitalPhone'] ?? ''),
               ),
@@ -411,7 +429,9 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 3),
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: percent == 100
                             ? Colors.green.shade50
@@ -474,7 +494,8 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                     borderRadius: BorderRadius.circular(12),
                     onTap: () async {
                       final int idx = _bagItems.indexWhere(
-                          (Map<String, dynamic> e) => e['id'] == item['id']);
+                        (Map<String, dynamic> e) => e['id'] == item['id'],
+                      );
                       if (idx != -1) {
                         setState(() {
                           _bagItems[idx]['checked'] = !isChecked;
@@ -523,16 +544,21 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                           if (isCustom)
                             IconButton(
                               visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.close_rounded,
-                                  size: 18, color: Colors.redAccent),
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: Colors.redAccent,
+                              ),
                               onPressed: () async {
                                 setState(() {
                                   _bagItems.removeWhere(
-                                      (Map<String, dynamic> e) =>
-                                          e['id'] == item['id']);
+                                    (Map<String, dynamic> e) =>
+                                        e['id'] == item['id'],
+                                  );
                                 });
                                 await StorageService.saveSmartHospitalBag(
-                                    _bagItems);
+                                  _bagItems,
+                                );
                               },
                             ),
                         ],
@@ -549,8 +575,11 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
           // ৩. নোটিফিকেশন সেটিংস সেকশন
           const Row(
             children: [
-              Icon(Icons.notifications_active_outlined,
-                  color: AppTheme.navy, size: 22),
+              Icon(
+                Icons.notifications_active_outlined,
+                color: AppTheme.navy,
+                size: 22,
+              ),
               SizedBox(width: 6),
               Text(
                 'নোটিফিকেশন সেটিংস',
@@ -578,7 +607,8 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: const Text(
-                      'গুরুত্বপূর্ণ সপ্তাহ ও পরীক্ষার সময় রিমাইন্ডার পাঠাবে'),
+                    'গুরুত্বপূর্ণ সপ্তাহ ও পরীক্ষার সময় রিমাইন্ডার পাঠাবে',
+                  ),
                   value: _notifPrefs['milestoneAlerts'] ?? true,
                   onChanged: (bool val) =>
                       _toggleNotificationSetting('milestoneAlerts', val),
@@ -590,8 +620,7 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                     'দৈনিক স্বাস্থ্য পরামর্শ রিমাইন্ডার',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  subtitle:
-                      const Text('প্রতিদিনের বিশেষ যত্ন ও পুষ্টি বার্তা'),
+                  subtitle: const Text('প্রতিদিনের বিশেষ যত্ন ও পুষ্টি বার্তা'),
                   value: _notifPrefs['dailyAdviceReminder'] ?? true,
                   onChanged: (bool val) =>
                       _toggleNotificationSetting('dailyAdviceReminder', val),
@@ -622,8 +651,11 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                     gradient: AppTheme.heroHeaderGradient,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.favorite_rounded,
-                      color: Color(0xFFF9A8D4), size: 28),
+                  child: const Icon(
+                    Icons.favorite_rounded,
+                    color: Color(0xFFF9A8D4),
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 const Expanded(
