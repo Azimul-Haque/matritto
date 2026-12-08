@@ -123,10 +123,10 @@ class NotificationService {
         );
 
     await _notifications.show(
-      99901,
-      'মাতৃত্ব • টেস্ট বার্তা',
-      'অভিনন্দন! আপনার নোটিফিকেশন সিস্টেম সঠিকভাবে কাজ করছে।',
-      const NotificationDetails(android: androidDetails),
+      id: 99901,
+      title: 'মাতৃত্ব • টেস্ট বার্তা',
+      body: 'অভিনন্দন! আপনার নোটিফিকেশন সিস্টেম সঠিকভাবে কাজ করছে।',
+      notificationDetails: const NotificationDetails(android: androidDetails),
     );
   }
 
