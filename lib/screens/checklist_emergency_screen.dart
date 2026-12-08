@@ -613,7 +613,6 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                   onChanged: (bool val) =>
                       _toggleNotificationSetting('milestoneAlerts', val),
                 ),
-
                 const Divider(height: 1),
                 SwitchListTile(
                   activeThumbColor: AppTheme.pink,
@@ -626,6 +625,9 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                   onChanged: (bool val) =>
                       _toggleNotificationSetting('dailyAdviceReminder', val),
                 ),
+                // for testing purposes: cancel all notifications
+                // for testing purposes: cancel all notifications
+                // for testing purposes: cancel all notifications
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(
@@ -665,6 +667,9 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                     ),
                   ),
                 ),
+                // for testing purposes: cancel all notifications
+                // for testing purposes: cancel all notifications
+                // for testing purposes: cancel all notifications
               ],
             ),
           ),
