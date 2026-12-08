@@ -14,7 +14,7 @@ class StorageService {
   static Future<void> saveLmpDate(DateTime date) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lmpKey, date.toIso8601String());
-    
+    return;
   }
 
   static Future<DateTime?> getLmpDate() async {
@@ -25,7 +25,7 @@ class StorageService {
   }
 
   // দৈনিক ওষুধের চেকলিস্ট (প্রতিদিন অটো রিসেট হবে)
-  static Future<Map<String, bool>> getTodayMedicines() async {
+  static Future> getTodayMedicines() async {
     final prefs = await SharedPreferences.getInstance();
     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
     final savedDate = prefs.getString(_medicineDateKey);
