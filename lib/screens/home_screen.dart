@@ -420,7 +420,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13.5,
-                                fontFamily: 'HindSiliguri',
+                                fontFamily: 'Hind Siliguri',
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
