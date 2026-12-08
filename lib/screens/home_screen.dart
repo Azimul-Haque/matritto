@@ -131,6 +131,40 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
+                // --- এখান থেকে নিচের নতুন অংশটুকু যোগ করুন ---
+                const SizedBox(height: 32),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.pinkSoft.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.pinkBorder),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.volunteer_activism_rounded,
+                        color: AppTheme.pink,
+                        size: 20,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'মায়েদের সেবার উদ্দেশ্যে তৈরি এই অ্যাপটি আজীবন সম্পূর্ণ বিনামূল্যে—এতে কোনো বিজ্ঞাপন (Ads) বা সাবস্ক্রিপশন ফি নেই।',
+                          style: TextStyle(
+                            color: AppTheme.navy,
+                            fontSize: 13,
+                            height: 1.45,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
