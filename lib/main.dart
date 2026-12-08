@@ -32,8 +32,10 @@ class MaaTrackerApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: baseTheme.copyWith(
-        textTheme: GoogleFonts.hindSiliguriTextTheme()
-            .apply(bodyColor: Colors.black87, displayColor: Colors.black87),
+        textTheme: GoogleFonts.hindSiliguriTextTheme().apply(
+          bodyColor: Colors.black87,
+          displayColor: Colors.black87,
+        ),
       ),
       home: const HomeScreen(),
     );
