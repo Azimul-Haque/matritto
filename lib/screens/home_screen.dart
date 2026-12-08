@@ -210,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const ChecklistEmergencyScreen(),
     ];
 
-      return PopScope(
+    return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
         if (didPop) return;
@@ -225,42 +225,43 @@ class _HomeScreenState extends State<HomeScreen> {
         await _showExitConfirmationDialog();
       },
       child: Scaffold(
-      body: pages[_selectedTabIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedTabIndex,
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFFCE7F3),
-        elevation: 8,
-        onDestinationSelected: (int idx) =>
-            setState(() => _selectedTabIndex = idx),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded, color: AppTheme.pink),
-            label: 'হোম',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.touch_app_outlined),
-            selectedIcon: Icon(Icons.touch_app_rounded, color: AppTheme.pink),
-            label: 'নড়াচড়া',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.monitor_heart_outlined),
-            selectedIcon: Icon(
-              Icons.monitor_heart_rounded,
-              color: AppTheme.pink,
+        body: pages[_selectedTabIndex],
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selectedTabIndex,
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFFCE7F3),
+          elevation: 8,
+          onDestinationSelected: (int idx) =>
+              setState(() => _selectedTabIndex = idx),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded, color: AppTheme.pink),
+              label: 'হোম',
             ),
-            label: 'চেকআপ',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.health_and_safety_outlined),
-            selectedIcon: Icon(
-              Icons.health_and_safety_rounded,
-              color: AppTheme.pink,
+            NavigationDestination(
+              icon: Icon(Icons.touch_app_outlined),
+              selectedIcon: Icon(Icons.touch_app_rounded, color: AppTheme.pink),
+              label: 'নড়াচড়া',
             ),
-            label: 'সহায়িকা',
-          ),
-        ],
+            NavigationDestination(
+              icon: Icon(Icons.monitor_heart_outlined),
+              selectedIcon: Icon(
+                Icons.monitor_heart_rounded,
+                color: AppTheme.pink,
+              ),
+              label: 'চেকআপ',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.health_and_safety_outlined),
+              selectedIcon: Icon(
+                Icons.health_and_safety_rounded,
+                color: AppTheme.pink,
+              ),
+              label: 'সহায়িকা',
+            ),
+          ],
+        ),
       ),
     );
   }
