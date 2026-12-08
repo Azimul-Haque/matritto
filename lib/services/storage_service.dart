@@ -227,4 +227,15 @@ class StorageService {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_emergencyKey, jsonEncode(contacts));
   }
+
+  // সর্বশেষ দেখা নোটিফিকেশনের সপ্তাহ সংরক্ষণ ও লোড
+  static Future<int> getLastSeenNoticeWeek() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_lastSeenNoticeWeekKey) ?? 0;
+  }
+
+  static Future<void> setLastSeenNoticeWeek(int week) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_lastSeenNoticeWeekKey, week);
+  }
 }
