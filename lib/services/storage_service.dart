@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:core';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
@@ -15,7 +16,6 @@ class StorageService {
   static Future<void> saveLmpDate(DateTime date) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lmpKey, date.toIso8601String());
-    
   }
 
   static Future<DateTime?> getLmpDate() async {
@@ -121,7 +121,9 @@ class StorageService {
     return Map<String, String>.from(jsonDecode(raw));
   }
 
-  static Future<void> saveEmergencyContacts(Map<String, String> contacts) async {
+  static Future<void> saveEmergencyContacts(
+    Map<String, String> contacts,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_emergencyKey, jsonEncode(contacts));
   }
