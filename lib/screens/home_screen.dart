@@ -33,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final jsonString = await rootBundle.loadString('assets/data/weeks_bn.json');
     final decoded = jsonDecode(jsonString) as List<dynamic>;
     final savedLmp = await StorageService.getLmpDate();
-    final meds = await StorageService().getTodayMedicines();
+    final meds = await StorageService.getTodayMedicines();
 
     setState(() {
       _weeksData = decoded;
