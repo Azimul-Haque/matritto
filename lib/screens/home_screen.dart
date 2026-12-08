@@ -66,6 +66,36 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _showExitConfirmationDialog() async {
+    final bool? shouldExit = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(
+          'অ্যাপ বন্ধ করবেন?',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'আপনি কি নিশ্চিতভাবে মাতৃত্ব অ্যাপটি বন্ধ করতে চান?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('না, থাকব'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.navy),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('হ্যাঁ, বন্ধ করুন'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldExit == true) {
+      await SystemNavigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
