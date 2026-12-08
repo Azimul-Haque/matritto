@@ -24,94 +24,142 @@ class _DailyAdviceScreenState extends State<DailyAdviceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final advice = DataService.getAdviceForDay(_selectedDay);
+    final Map<String, dynamic> advice = DataService.getAdviceForDay(
+      _selectedDay,
+    );
     final int weekOfDay = ((_selectedDay - 1) ~/ 7) + 1;
 
     return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: AppTheme.navySubtleGradient,
-          ),
-        ),
-        title: const Text(
-          'আজকের পরামর্শ',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          if (_selectedDay != widget.todayDayNumber)
-            TextButton.icon(
-              onPressed: () =>
-                  setState(() => _selectedDay = widget.todayDayNumber),
-              icon: const Icon(Icons.today, color: Color(0xFFF9A8D4), size: 18),
-              label: const Text(
-                'আজকে ফিরুন',
-                style: TextStyle(
-                  color: Color(0xFFF9A8D4),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-        ],
-      ),
       body: Column(
         children: [
+          // একক মার্জড হেডার (টপ বার + দিন নির্বাচক একসাথে)
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 22),
-            decoration: const BoxDecoration(
-              gradient: AppTheme.navySubtleGradient,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton.filled(
-                  style: IconButton.styleFrom(
-                    backgroundColor: _selectedDay > 1
-                        ? AppTheme.pink
-                        : Colors.white12,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: _selectedDay > 1
-                      ? () => setState(() => _selectedDay--)
-                      : null,
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: AppTheme.heroHeaderGradient,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(28),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.navy.withValues(alpha: 0.14),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
                 ),
-                Column(
+              ],
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 16, 22),
+                child: Column(
                   children: [
-                    Text(
-                      '${BanglaHelper.toBanglaNumber(_selectedDay)}তম দিন (মোট ২৮০ দিন)',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Colors.white,
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        const SizedBox(width: 4),
+                        const Expanded(
+                          child: Text(
+                            'আজকের পরামর্শ',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        if (_selectedDay != widget.todayDayNumber)
+                          TextButton.icon(
+                            onPressed: () => setState(
+                              () => _selectedDay = widget.todayDayNumber,
+                            ),
+                            icon: const Icon(
+                              Icons.today,
+                              color: Color(0xFFF9A8D4),
+                              size: 18,
+                            ),
+                            label: const Text(
+                              'আজকে ফিরুন',
+                              style: TextStyle(
+                                color: Color(0xFFF9A8D4),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${BanglaHelper.toBanglaNumber(weekOfDay)}তম সপ্তাহের পরামর্শ',
-                      style: const TextStyle(
-                        color: Color(0xFFF9A8D4),
-                        fontSize: 14,
+                    const SizedBox(height: 14),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor: _selectedDay > 1
+                                  ? AppTheme.pink
+                                  : Colors.white.withValues(alpha: 0.16),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: _selectedDay > 1
+                                ? () => setState(() => _selectedDay--)
+                                : null,
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 19,
+                            ),
+                          ),
+                          Column(
+                            children: [
+                              Text(
+                                '${BanglaHelper.toBanglaNumber(_selectedDay)}তম দিন (মোট ২৮০ দিন)',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${BanglaHelper.toBanglaNumber(weekOfDay)}তম সপ্তাহের পরামর্শ',
+                                style: const TextStyle(
+                                  color: Color(0xFFF9A8D4),
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                          IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor: _selectedDay < 280
+                                  ? AppTheme.pink
+                                  : Colors.white.withValues(alpha: 0.16),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: _selectedDay < 280
+                                ? () => setState(() => _selectedDay++)
+                                : null,
+                            icon: const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 19,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                IconButton.filled(
-                  style: IconButton.styleFrom(
-                    backgroundColor: _selectedDay < 280
-                        ? AppTheme.pink
-                        : Colors.white12,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: _selectedDay < 280
-                      ? () => setState(() => _selectedDay++)
-                      : null,
-                  icon: const Icon(Icons.arrow_forward_ios_rounded, size: 20),
-                ),
-              ],
+              ),
             ),
           ),
+
+          // মূল পরামর্শ কার্ড
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
