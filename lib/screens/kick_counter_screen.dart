@@ -23,7 +23,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
   }
 
   Future<void> _loadLogs() async {
-    final data = await StorageService().getKickLogs();
+    final data = await StorageService.getKickLogs();
     if (mounted) {
       setState(() => _logs = data);
     }
