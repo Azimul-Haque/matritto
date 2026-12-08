@@ -29,141 +29,196 @@ class _FetalDevelopmentScreenState extends State<FetalDevelopmentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final data = DataService.getWeekData(_selectedWeek);
+    final Map<String, dynamic> data = DataService.getWeekData(_selectedWeek);
     final String todayFormatted = BanglaHelper.formatBanglaDate(DateTime.now());
 
     return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: AppTheme.navySubtleGradient,
-          ),
-        ),
-        title: const Text(
-          'গর্ভস্থ শিশুর বিকাশ',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
       body: Column(
         children: [
+          // একক মার্জড হেডার (টপ বার + সপ্তাহ নির্বাচক একসাথে)
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-            decoration: const BoxDecoration(
-              gradient: AppTheme.navySubtleGradient,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: AppTheme.heroHeaderGradient,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(28),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.navy.withValues(alpha: 0.14),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ],
             ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.today,
-                            color: AppTheme.pink,
-                            size: 18,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 16, 20),
+                child: Column(
+                  children: [
+                    // টপ নেভিগেশন রো
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Colors.white,
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'আজ: $todayFormatted',
-                            style: const TextStyle(
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        const SizedBox(width: 4),
+                        const Expanded(
+                          child: Text(
+                            'গর্ভস্থ শিশুর বিকাশ',
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 14,
+                              fontSize: 21,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 3,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.pink.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'আজ ${BanglaHelper.toBanglaNumber(widget.todayPregnancyDay)}তম দিন',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton.filled(
-                      style: IconButton.styleFrom(
-                        backgroundColor: _selectedWeek > 1
-                            ? AppTheme.pink
-                            : Colors.white12,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: _selectedWeek > 1
-                          ? () => setState(() => _selectedWeek--)
-                          : null,
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20,
-                      ),
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          '${BanglaHelper.toBanglaNumber(_selectedWeek)}তম সপ্তাহ',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 25,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (_selectedWeek == widget.initialWeek)
-                          const Text(
-                            'চলতি সপ্তাহ',
-                            style: TextStyle(
-                              color: Color(0xFFF9A8D4),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                        if (_selectedWeek != widget.initialWeek)
+                          TextButton(
+                            onPressed: () => setState(
+                              () => _selectedWeek = widget.initialWeek,
+                            ),
+                            child: const Text(
+                              'চলতি সপ্তাহ',
+                              style: TextStyle(
+                                color: Color(0xFFF9A8D4),
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                       ],
                     ),
-                    IconButton.filled(
-                      style: IconButton.styleFrom(
-                        backgroundColor: _selectedWeek < 40
-                            ? AppTheme.pink
-                            : Colors.white12,
-                        foregroundColor: Colors.white,
+                    const SizedBox(height: 10),
+                    // আজকের তারিখ ও দিন ব্যাজ
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.18),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.today,
+                                  color: Color(0xFFF9A8D4),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'আজ: $todayFormatted',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.pink.withValues(alpha: 0.32),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                'আজ ${BanglaHelper.toBanglaNumber(widget.todayPregnancyDay)}তম দিন',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      onPressed: _selectedWeek < 40
-                          ? () => setState(() => _selectedWeek++)
-                          : null,
-                      icon: const Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        size: 20,
+                    ),
+                    const SizedBox(height: 16),
+                    // সপ্তাহ পরিবর্তন বাটন
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor: _selectedWeek > 1
+                                  ? AppTheme.pink
+                                  : Colors.white.withValues(alpha: 0.16),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: _selectedWeek > 1
+                                ? () => setState(() => _selectedWeek--)
+                                : null,
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 19,
+                            ),
+                          ),
+                          Column(
+                            children: [
+                              Text(
+                                '${BanglaHelper.toBanglaNumber(_selectedWeek)}তম সপ্তাহ',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 25,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (_selectedWeek == widget.initialWeek)
+                                const Text(
+                                  'চলতি সপ্তাহ',
+                                  style: TextStyle(
+                                    color: Color(0xFFF9A8D4),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor: _selectedWeek < 40
+                                  ? AppTheme.pink
+                                  : Colors.white.withValues(alpha: 0.16),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: _selectedWeek < 40
+                                ? () => setState(() => _selectedWeek++)
+                                : null,
+                            icon: const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 19,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
+
+          // মূল তথ্য অংশ
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(16),
