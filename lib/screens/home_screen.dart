@@ -266,7 +266,19 @@ class _HomeScreenState extends State<HomeScreen> {
                                     color: Colors.white,
                                   ),
                                   tooltip: 'গুরুত্বপূর্ণ নোটিফিকেশন',
-                                  onPressed: () {
+                                  onPressed: () async {
+                                    if (hasThisWeekNotice) {
+                                      await StorageService.setLastSeenNoticeWeek(
+                                        currentWeek,
+                                      );
+                                      if (mounted) {
+                                        setState(
+                                          () =>
+                                              _lastSeenNoticeWeek = currentWeek,
+                                        );
+                                      }
+                                    }
+                                    if (!context.mounted) return;
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
