@@ -19,10 +19,14 @@ class AppTheme {
 
   // হোম স্ক্রিনের মার্জড হেডারের জন্য #000080 থেকে সাদার দিকে নরম ফেইড গ্রেডিয়েন্ট
   static const LinearGradient heroHeaderGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [navy, Color(0xFF39439C), Color(0xFF8E97D8), navySoftWhite],
-    stops: [0.0, 0.42, 0.78, 1.0],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [
+      navy, // বামে মূল #000080
+      Color(0xFF232B94), // মাঝে নরম নেভি
+      Color(0xFF4650B5), // ডানে পরিমিত ফেইড
+    ],
+    stops: [0.0, 0.55, 1.0],
   );
 
   static ThemeData get lightTheme {
