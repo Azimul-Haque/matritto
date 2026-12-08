@@ -12,6 +12,7 @@ class StorageService {
   static const String _bagChecklistKey = 'smart_hospital_bag_v2';
   static const String _emergencyKey = 'emergency_contacts';
   static const String _notifPrefsKey = 'notification_prefs';
+  static const String _lastSeenNoticeWeekKey = 'last_seen_notice_week';
 
   // LMP তারিখ সেভ ও লোড
   static Future<void> saveLmpDate(DateTime date) async {
