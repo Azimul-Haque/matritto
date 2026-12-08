@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,81 +10,87 @@ class StorageService {
 
   // LMP তারিখ সেভ ও লোড
   static Future<void> saveLmpDate(DateTime date) async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lmpKey, date.toIso8601String());
   }
 
   static Future<DateTime?> getLmpDate() async {
-    final prefs = await SharedPreferences.getInstance();
-    final str = prefs.getString(_lmpKey);
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? str = prefs.getString(_lmpKey);
     if (str == null) return null;
     return DateTime.tryParse(str);
   }
 
   // কিক কাউন্টার লগ (যোগ ও ডিলিট)
   static Future<List>> getKickLogs() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kicksKey);
-    if (raw == null) return [];
-    return List>.from(jsonDecode(raw));
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? raw = prefs.getString(_kicksKey);
+    if (raw == null) return >[];
+    final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .map((dynamic e) => Map<String, dynamic>.from(e as Map))
+        .toList();
   }
 
   static Future<void> addKickLog(Map<String, dynamic> log) async {
-    final logs = await getKickLogs();
+    final List> logs = await getKickLogs();
     logs.insert(0, log);
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kicksKey, jsonEncode(logs));
   }
 
   static Future<void> deleteKickLog(int index) async {
-    final logs = await getKickLogs();
+    final List> logs = await getKickLogs();
     if (index >= 0 && index < logs.length) {
       logs.removeAt(index);
-      final prefs = await SharedPreferences.getInstance();
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kicksKey, jsonEncode(logs));
     }
   }
 
   // ওজন, রক্তচাপ ও চেকআপ লগ (যোগ, এডিট ও ডিলিট)
   static Future<List>> getHealthLogs() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_healthLogsKey);
-    if (raw == null) return [];
-    return List>.from(jsonDecode(raw));
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? raw = prefs.getString(_healthLogsKey);
+    if (raw == null) return >[];
+    final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .map((dynamic e) => Map<String, dynamic>.from(e as Map))
+        .toList();
   }
 
   static Future<void> addHealthLog(Map<String, dynamic> log) async {
-    final logs = await getHealthLogs();
+    final List> logs = await getHealthLogs();
     logs.insert(0, log);
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_healthLogsKey, jsonEncode(logs));
   }
 
   static Future<void> updateHealthLog(
       int index, Map<String, dynamic> updatedLog) async {
-    final logs = await getHealthLogs();
+    final List> logs = await getHealthLogs();
     if (index >= 0 && index < logs.length) {
       logs[index] = updatedLog;
-      final prefs = await SharedPreferences.getInstance();
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString(_healthLogsKey, jsonEncode(logs));
     }
   }
 
   static Future<void> deleteHealthLog(int index) async {
-    final logs = await getHealthLogs();
+    final List> logs = await getHealthLogs();
     if (index >= 0 && index < logs.length) {
       logs.removeAt(index);
-      final prefs = await SharedPreferences.getInstance();
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString(_healthLogsKey, jsonEncode(logs));
     }
   }
 
   // হাসপাতালের ব্যাগ চেকলিস্ট
   static Future> getHospitalBag() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_bagChecklistKey);
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? raw = prefs.getString(_bagChecklistKey);
     if (raw == null) {
-      return {
+      return <String, bool>{
         'মায়ের জাতীয় পরিচয়পত্র ও প্রেসক্রিপশন ফাইল': false,
         'মায়ের জন্য আরামদায়ক সুতির কাপড় ও ওড়না': false,
         'নবজাতকের জন্য নরম সুতির কাঁথা ও পোশাক': false,
@@ -94,32 +99,32 @@ class StorageService {
         'মোবাইল চার্জার ও প্রয়োজনীয় নগদ টাকা': false,
       };
     }
-    return Map<String, bool>.from(jsonDecode(raw));
+    return Map<String, bool>.from(jsonDecode(raw) as Map);
   }
 
   static Future<void> saveHospitalBag(Map<String, bool> bag) async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_bagChecklistKey, jsonEncode(bag));
   }
 
   // জরুরি যোগাযোগ নম্বর
   static Future> getEmergencyContacts() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_emergencyKey);
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? raw = prefs.getString(_emergencyKey);
     if (raw == null) {
-      return {
+      return <String, String>{
         'doctorName': 'ডা. গাইনি বিশেষজ্ঞ',
         'doctorPhone': '01700000000',
         'hospitalName': 'নিকটস্থ হাসপাতাল / ক্লিনিক',
         'hospitalPhone': '999',
       };
     }
-    return Map<String, String>.from(jsonDecode(raw));
+    return Map<String, String>.from(jsonDecode(raw) as Map);
   }
 
   static Future<void> saveEmergencyContacts(
       Map<String, String> contacts) async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_emergencyKey, jsonEncode(contacts));
   }
 }
