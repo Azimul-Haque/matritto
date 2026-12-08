@@ -13,7 +13,7 @@ class KickCounterScreen extends StatefulWidget {
 class _KickCounterScreenState extends State<KickCounterScreen> {
   int _currentKicks = 0;
   DateTime? _startTime;
-  List> _logs = [];
+  var _logs = >[];
 
   @override
   void initState() {
@@ -22,7 +22,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
   }
 
   Future<void> _loadLogs() async {
-    final List> data = await StorageService.getKickLogs();
+    final data = await StorageService.getKickLogs();
     if (mounted) {
       setState(() {
         _logs = data;
@@ -39,8 +39,8 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
 
   Future<void> _saveSession() async {
     if (_currentKicks == 0 || _startTime == null) return;
-    final int durationMinutes = DateTime.now().difference(_startTime!).inMinutes;
-    final Map<String, dynamic> log = {
+    final durationMinutes = DateTime.now().difference(_startTime!).inMinutes;
+    final log = <String, dynamic>{
       'date': BanglaHelper.formatBanglaDate(DateTime.now()),
       'kicks': _currentKicks,
       'minutes': durationMinutes < 1 ? 1 : durationMinutes,
@@ -59,9 +59,9 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
   }
 
   Future<void> _confirmDeleteKick(int index) async {
-    final bool? shouldDelete = await showDialog<bool>(
+    final shouldDelete = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
+      builder: (context) => AlertDialog(
         title: const Text('রেকর্ড মুছে ফেলুন'),
         content: const Text(
             'আপনি কি নিশ্চিতভাবে এই নড়াচড়ার রেকর্ডটি মুছে ফেলতে চান?'),
@@ -195,8 +195,8 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                   ? const Center(child: Text('এখনো কোনো রেকর্ড সংরক্ষিত নেই'))
                   : ListView.builder(
                       itemCount: _logs.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final Map<String, dynamic> item = _logs[index];
+                      itemBuilder: (context, index) {
+                        final item = _logs[index];
                         return Card(
                           elevation: 0,
                           color: Colors.white,
