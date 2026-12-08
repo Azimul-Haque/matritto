@@ -8,17 +8,20 @@ import 'services/notification_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.init();
-  runApp(const MaaTrackerApp());
+  runApp(const MatrittoApp());
 }
 
-class MaaTrackerApp extends StatelessWidget {
-  const MaaTrackerApp({super.key});
+class MatrittoApp extends StatelessWidget {
+  const MatrittoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    const navyColor = Color(0xFF0F172A);
+    const pinkColor = Color(0xFFEC4899);
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'মা ও শিশু ট্র্যাকার',
+      title: 'মাতৃত্ব',
       locale: const Locale('bn', 'BD'),
       supportedLocales: const [Locale('bn', 'BD'), Locale('en', 'US')],
       localizationsDelegates: const [
@@ -27,9 +30,18 @@ class MaaTrackerApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.pink),
         useMaterial3: true,
         fontFamily: GoogleFonts.hindSiliguri().fontFamily,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: pinkColor,
+          primary: pinkColor,
+          secondary: navyColor,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: navyColor,
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
       ),
       home: const HomeScreen(),
     );
