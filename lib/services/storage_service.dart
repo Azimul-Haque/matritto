@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +14,7 @@ class StorageService {
   static Future<void> saveLmpDate(DateTime date) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lmpKey, date.toIso8601String());
+    
   }
 
   static Future<DateTime?> getLmpDate() async {
@@ -25,7 +25,7 @@ class StorageService {
   }
 
   // দৈনিক ওষুধের চেকলিস্ট (প্রতিদিন অটো রিসেট হবে)
-  static Future> getTodayMedicines() async {
+  static Future<Map<String, bool>> getTodayMedicines() async {
     final prefs = await SharedPreferences.getInstance();
     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
     final savedDate = prefs.getString(_medicineDateKey);
@@ -54,7 +54,7 @@ class StorageService {
   }
 
   // কিক কাউন্টার লগ
-  static Future<List>> getKickLogs() async {
+  static Future<List<Map<String, dynamic>>> getKickLogs() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kicksKey);
     if (raw == null) return [];
