@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:convert';
 
-import '../services/data_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
-import '../theme/app_theme.dart';
 import '../utils/bangla_helper.dart';
 import 'checklist_emergency_screen.dart';
 import 'daily_advice_screen.dart';
@@ -22,7 +23,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedTabIndex = 0;
   DateTime? _lmpDate;
+  List<dynamic> _weeksData = [];
+  List<dynamic> _dailyAdviceData = [];
+  List<dynamic> _milestonesData = [];
   bool _isLoading = true;
+
+  // রয়্যাল নেভি ব্লু ও পিংক কালার প্যালেট
+  static const Color _royalNavyDark = Color(0xFF172554);
+  static const Color _royalNavy = Color(0xFF1E3A8A);
+  static const Color _royalBlue = Color(0xFF2563EB);
+  static const Color _pink = Color(0xFFEC4899);
+  static const Color _rosePink = Color(0xFFF43F5E);
 
   @override
   void initState() {
@@ -31,13 +42,23 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _initAppData() async {
-    await Future.wait([
-      DataService.preloadAll(),
-      StorageService.getLmpDate().then((date) => _lmpDate = date),
-    ]);
-    if (mounted) {
-      setState(() => _isLoading = false);
-    }
+    final weeksRaw = await rootBundle.loadString('assets/data/weeks_bn.json');
+    final adviceRaw = await rootBundle.loadString(
+      'assets/data/daily_advice_bn.json',
+    );
+    final milestoneRaw = await rootBundle.loadString(
+      'assets/data/milestone_notifications_bn.json',
+    );
+
+    final savedLmp = await StorageService.getLmpDate();
+
+    setState(() {
+      _weeksData = jsonDecode(weeksRaw) as List<dynamic>;
+      _dailyAdviceData = jsonDecode(adviceRaw) as List<dynamic>;
+      _milestonesData = jsonDecode(milestoneRaw) as List<dynamic>;
+      _lmpDate = savedLmp;
+      _isLoading = false;
+    });
   }
 
   Future<void> _pickLmpDate() async {
@@ -57,6 +78,33 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Map<String, dynamic> _getWeekInfo(int currentWeek) {
+    if (_weeksData.isEmpty) {
+      return {
+        'size_comparison': 'সুস্থভাবে বেড়ে উঠছে',
+        'length': '-',
+        'weight': '-',
+      };
+    }
+    return _weeksData.firstWhere(
+      (item) => item['week'] == currentWeek,
+      orElse: () => _weeksData.first,
+    );
+  }
+
+  Map<String, dynamic> _getTodayAdvice(int dayNumber) {
+    if (_dailyAdviceData.isEmpty) {
+      return {
+        'caption': 'সুস্থ ও আনন্দময় দিন কাটান',
+        'description': 'পর্যাপ্ত পানি পান করুন এবং নিয়মিত বিশ্রাম নিন।',
+      };
+    }
+    return _dailyAdviceData.firstWhere(
+      (item) => item['day'] == dayNumber,
+      orElse: () => _dailyAdviceData.first,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -65,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (_lmpDate == null) {
       return Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(28),
@@ -72,23 +121,27 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(22),
+                  padding: const EdgeInsets.all(24),
                   decoration: const BoxDecoration(
-                    gradient: AppTheme.navySubtleGradient,
+                    gradient: LinearGradient(
+                      colors: [_royalNavy, _pink],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.favorite_rounded,
-                    size: 56,
-                    color: AppTheme.pink,
+                    size: 58,
+                    color: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 22),
                 const Text(
                   'মাতৃত্বে স্বাগতম',
                   style: TextStyle(
-                    color: AppTheme.navy,
-                    fontSize: 28,
+                    color: _royalNavy,
+                    fontSize: 27,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -96,12 +149,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text(
                   'শুরু করতে শেষ মাসিকের প্রথম দিন (LMP) নির্বাচন করুন। অ্যাপটি স্বয়ংক্রিয়ভাবে সপ্তাহ, দিন ও সম্ভাব্য প্রসবের তারিখ হিসাব করবে।',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFF475569), fontSize: 16),
+                  style: TextStyle(
+                    color: Color(0xFF475569),
+                    fontSize: 15,
+                    height: 1.5,
+                  ),
                 ),
                 const SizedBox(height: 28),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.navy,
+                    backgroundColor: _pink,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 26,
                       vertical: 14,
@@ -111,16 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   onPressed: _pickLmpDate,
-                  icon: const Icon(
-                    Icons.calendar_month_rounded,
-                    color: Colors.white,
-                  ),
+                  icon: const Icon(Icons.calendar_month_rounded),
                   label: const Text(
                     'তারিখ নির্বাচন করুন',
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -138,6 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F7FB),
       body: pages[_selectedTabIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTabIndex,
@@ -148,28 +200,22 @@ class _HomeScreenState extends State<HomeScreen> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded, color: AppTheme.pink),
+            selectedIcon: Icon(Icons.home_rounded, color: _pink),
             label: 'হোম',
           ),
           NavigationDestination(
             icon: Icon(Icons.touch_app_outlined),
-            selectedIcon: Icon(Icons.touch_app_rounded, color: AppTheme.pink),
+            selectedIcon: Icon(Icons.touch_app_rounded, color: _pink),
             label: 'নড়াচড়া',
           ),
           NavigationDestination(
             icon: Icon(Icons.monitor_heart_outlined),
-            selectedIcon: Icon(
-              Icons.monitor_heart_rounded,
-              color: AppTheme.pink,
-            ),
+            selectedIcon: Icon(Icons.monitor_heart_rounded, color: _pink),
             label: 'চেকআপ',
           ),
           NavigationDestination(
             icon: Icon(Icons.medical_services_outlined),
-            selectedIcon: Icon(
-              Icons.medical_services_rounded,
-              color: AppTheme.pink,
-            ),
+            selectedIcon: Icon(Icons.medical_services_rounded, color: _pink),
             label: 'জরুরি ও ব্যাগ',
           ),
         ],
@@ -188,28 +234,36 @@ class _HomeScreenState extends State<HomeScreen> {
       280,
     );
 
-    final weekInfo = DataService.getWeekData(currentWeek);
-    final todayAdvice = DataService.getAdviceForDay(todayDayNumber);
-    final bool hasThisWeekNotice = DataService.milestones.any(
+    final weekInfo = _getWeekInfo(currentWeek);
+    final todayAdvice = _getTodayAdvice(todayDayNumber);
+
+    final bool hasThisWeekNotice = _milestonesData.any(
       (m) => m['week'] == currentWeek,
     );
 
     return CustomScrollView(
       slivers: [
+        // রয়্যাল নেভি ব্লু গ্রেডিয়েন্ট অ্যাপবার + নোটিফিকেশন বাটন
         SliverAppBar(
           pinned: true,
+          backgroundColor: _royalNavy,
+          foregroundColor: Colors.white,
           flexibleSpace: Container(
             decoration: const BoxDecoration(
-              gradient: AppTheme.navySubtleGradient,
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [_royalNavyDark, _royalNavy, _royalBlue],
+              ),
             ),
           ),
           title: const Row(
             children: [
-              Icon(Icons.favorite_rounded, color: AppTheme.pink, size: 24),
+              Icon(Icons.favorite_rounded, color: Color(0xFFF472B6), size: 24),
               SizedBox(width: 8),
               Text(
                 'মাতৃত্ব',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 21),
               ),
             ],
           ),
@@ -240,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: 9,
                       height: 9,
                       decoration: const BoxDecoration(
-                        color: AppTheme.pink,
+                        color: _pink,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -260,17 +314,22 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(16),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              // ১. #000080 থেকে সামান্য ফেইড গ্রেডিয়েন্ট প্রোগ্রেস ও EDD কার্ড
+              // ১. রয়্যাল নেভি + পিংক গ্রেডিয়েন্ট প্রোগ্রেস ও EDD কার্ড
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: AppTheme.navySubtleGradient,
-                  borderRadius: BorderRadius.circular(20),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [_royalNavy, _royalBlue, Color(0xFF9D174D)],
+                    stops: [0.0, 0.62, 1.0],
+                  ),
+                  borderRadius: BorderRadius.circular(22),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.navy.withValues(alpha: 0.22),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+                      color: _royalNavy.withValues(alpha: 0.25),
+                      blurRadius: 16,
+                      offset: const Offset(0, 7),
                     ),
                   ],
                 ),
@@ -283,17 +342,20 @@ class _HomeScreenState extends State<HomeScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
-                            vertical: 4,
+                            vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
+                            color: Colors.white.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.3),
+                            ),
                           ),
                           child: Text(
                             progress['trimester'],
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 13.5,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -304,14 +366,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.pink.withValues(alpha: 0.28),
+                            color: _pink.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Text(
                             '${BanglaHelper.toBanglaNumber(todayDayNumber)}তম দিন',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 13.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -323,7 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       '${BanglaHelper.toBanglaNumber(currentWeek)}তম সপ্তাহ, ${BanglaHelper.toBanglaNumber(currentDay)}য় দিন',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 28,
+                        fontSize: 27,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -333,8 +395,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: LinearProgressIndicator(
                         value: progress['progress'],
                         backgroundColor: Colors.white24,
-                        color: AppTheme.pink,
-                        minHeight: 8,
+                        color: const Color(0xFFF9A8D4),
+                        minHeight: 9,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -344,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: Colors.black.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -354,7 +416,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               const Icon(
                                 Icons.event_available_rounded,
-                                color: Color(0xFFF9A8D4),
+                                color: Color(0xFFFBCFE8),
                                 size: 18,
                               ),
                               const SizedBox(width: 6),
@@ -362,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 'সম্ভাব্য তারিখ: ${BanglaHelper.formatBanglaDate(edd)}',
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 13.5,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -371,8 +433,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             'বাকি ${BanglaHelper.toBanglaNumber(remainingDays)} দিন',
                             style: const TextStyle(
-                              color: Color(0xFFF9A8D4),
-                              fontSize: 13.5,
+                              color: Color(0xFFFBCFE8),
+                              fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -387,12 +449,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // ২. হাই-প্রায়োরিটি কার্ড: শিশুর বর্তমান আকার
               InkWell(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(22),
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => FetalDevelopmentScreen(
+                        weeksData: _weeksData,
                         initialWeek: currentWeek,
                         todayPregnancyDay: todayDayNumber,
                       ),
@@ -405,15 +468,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Colors.white, AppTheme.pinkSoft],
+                      colors: [Colors.white, Color(0xFFFDF2F8)],
                     ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppTheme.pinkBorder, width: 1.5),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: const Color(0xFFF9A8D4),
+                      width: 1.6,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.pink.withValues(alpha: 0.08),
-                        blurRadius: 14,
-                        offset: const Offset(0, 5),
+                        color: _pink.withValues(alpha: 0.1),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
@@ -423,15 +489,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(13),
+                            padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: AppTheme.pink,
-                              borderRadius: BorderRadius.circular(15),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [_pink, _rosePink],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _pink.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
                             child: const Icon(
                               Icons.child_friendly_rounded,
                               color: Colors.white,
-                              size: 32,
+                              size: 34,
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -442,27 +519,37 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const Text(
                                   'শিশুর বর্তমান আকার',
                                   style: TextStyle(
-                                    color: AppTheme.navy,
-                                    fontSize: 14,
+                                    color: _royalNavy,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 3),
                                 Text(
                                   weekInfo['size_comparison'] ?? '',
                                   style: const TextStyle(
-                                    color: AppTheme.navy,
-                                    fontSize: 20,
+                                    color: _royalNavyDark,
+                                    fontSize: 19,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: AppTheme.pink,
-                            size: 17,
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: const Color(0xFFFBCFE8),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: _pink,
+                              size: 16,
+                            ),
                           ),
                         ],
                       ),
@@ -470,16 +557,76 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _MiniInfoChip(
-                              icon: Icons.straighten_rounded,
-                              text: 'দৈর্ঘ্য: ${weekInfo['length']}',
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 9,
+                                horizontal: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.straighten_rounded,
+                                    size: 16,
+                                    color: _royalNavy,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'দৈর্ঘ্য: ${weekInfo['length']}',
+                                      style: const TextStyle(
+                                        color: _royalNavyDark,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: _MiniInfoChip(
-                              icon: Icons.scale_rounded,
-                              text: 'ওজন: ${weekInfo['weight']}',
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 9,
+                                horizontal: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.scale_rounded,
+                                    size: 16,
+                                    color: _royalNavy,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'ওজন: ${weekInfo['weight']}',
+                                      style: const TextStyle(
+                                        color: _royalNavyDark,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -491,16 +638,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             'বিস্তারিত বিকাশ ও মায়ের পরামর্শ দেখুন',
                             style: TextStyle(
-                              color: AppTheme.pink,
-                              fontSize: 13.5,
+                              color: _pink,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(width: 4),
                           Icon(
                             Icons.arrow_right_alt_rounded,
-                            color: AppTheme.pink,
-                            size: 19,
+                            color: _pink,
+                            size: 18,
                           ),
                         ],
                       ),
@@ -519,8 +666,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => DailyAdviceScreen(
+                        dailyAdviceList: _dailyAdviceData,
                         todayDayNumber: todayDayNumber,
-                        dailyAdviceList: [],
                       ),
                     ),
                   );
@@ -528,12 +675,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Colors.white, Color(0xFFEFF6FF)],
+                    ),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(color: const Color(0xFFBFDBFE)),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.navy.withValues(alpha: 0.05),
+                        color: _royalNavy.withValues(alpha: 0.06),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -548,9 +699,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(9),
                                 decoration: BoxDecoration(
-                                  gradient: AppTheme.navySubtleGradient,
+                                  gradient: const LinearGradient(
+                                    colors: [_royalNavy, _royalBlue],
+                                  ),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: const Icon(
@@ -563,8 +716,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               const Text(
                                 'আজকের পরামর্শ',
                                 style: TextStyle(
-                                  color: AppTheme.navy,
-                                  fontSize: 17,
+                                  color: _royalNavy,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -573,18 +726,20 @@ class _HomeScreenState extends State<HomeScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
-                              vertical: 3,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.pinkSoft,
+                              color: const Color(0xFFFDF2F8),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppTheme.pinkBorder),
+                              border: Border.all(
+                                color: const Color(0xFFFBCFE8),
+                              ),
                             ),
                             child: Text(
                               'দিন ${BanglaHelper.toBanglaNumber(todayDayNumber)}',
                               style: const TextStyle(
-                                color: AppTheme.pink,
-                                fontSize: 13,
+                                color: _pink,
+                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -595,8 +750,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(
                         todayAdvice['caption'] ?? '',
                         style: const TextStyle(
-                          color: AppTheme.navy,
-                          fontSize: 17.5,
+                          color: _royalNavyDark,
+                          fontSize: 16.5,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -607,7 +762,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Color(0xFF334155),
-                          fontSize: 15,
+                          fontSize: 14,
+                          height: 1.45,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -617,15 +773,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             'সম্পূর্ণ পড়ুন ও অন্য দিনের পরামর্শ দেখুন',
                             style: TextStyle(
-                              color: AppTheme.navy,
-                              fontSize: 13.5,
+                              color: _royalNavy,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(width: 4),
                           Icon(
                             Icons.arrow_forward_ios_rounded,
-                            color: AppTheme.navy,
+                            color: _royalNavy,
                             size: 13,
                           ),
                         ],
@@ -638,42 +794,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _MiniInfoChip extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _MiniInfoChip({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: AppTheme.navy),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              text,
-              style: const TextStyle(
-                color: AppTheme.navy,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
