@@ -23,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedTabIndex = 0;
   DateTime? _lmpDate;
   bool _isLoading = true;
+  int _lastSeenNoticeWeek = 0;
 
   @override
   void initState() {
