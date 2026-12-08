@@ -25,7 +25,7 @@ class StorageService {
   }
 
   // দৈনিক ওষুধের চেকলিস্ট (প্রতিদিন অটো রিসেট হবে)
-  static Future> getTodayMedicines() async {
+  static Future<Map<String, bool>> getTodayMedicines() async {
     final prefs = await SharedPreferences.getInstance();
     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
     final savedDate = prefs.getString(_medicineDateKey);
