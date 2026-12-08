@@ -108,4 +108,55 @@ class NotificationService {
       }
     }
   }
+
+  // for testing purposes: cancel all notifications
+  // for testing purposes: cancel all notifications
+  // ১. তাৎক্ষণিক টেস্ট নোটিফিকেশন
+  static Future<void> showInstantTestNotification() async {
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'matritto_test_channel',
+          'টেস্ট নোটিফিকেশন',
+          channelDescription: 'নোটিফিকেশন পরীক্ষা করার জন্য',
+          importance: Importance.max,
+          priority: Priority.high,
+        );
+
+    await _notificationsPlugin.show(
+      99901,
+      'মাতৃত্ব • টেস্ট বার্তা',
+      'অভিনন্দন! আপনার নোটিফিকেশন সিস্টেম সঠিকভাবে কাজ করছে।',
+      const NotificationDetails(android: androidDetails),
+    );
+  }
+
+  // ২. ১০ সেকেন্ড পর শিডিউলড টেস্ট নোটিফিকেশন (ব্যাকগ্রাউন্ড ডেলিভারি যাচাই)
+  static Future<void> schedule10SecondTestNotification() async {
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'matritto_test_channel',
+          'টেস্ট নোটিফিকেশন',
+          channelDescription: 'নোটিফিকেশন পরীক্ষা করার জন্য',
+          importance: Importance.max,
+          priority: Priority.high,
+        );
+
+    await _notificationsPlugin.zonedSchedule(
+      99902,
+      'মাতৃত্ব • শিডিউলড টেস্ট',
+      '১০ সেকেন্ড পরের ব্যাকগ্রাউন্ড রিমাইন্ডার সফলভাবে কাজ করেছে!',
+      tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)),
+      const NotificationDetails(android: androidDetails),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
+
+  // ৩. OS-এ কয়টি ভবিষ্যৎ নোটিফিকেশন জমা আছে তা দেখা
+  static Future<int> getPendingNotificationCount() async {
+    final List<PendingNotificationRequest> pending = await _notificationsPlugin
+        .pendingNotificationRequests();
+    return pending.length;
+  }
+  // for testing purposes: cancel all notifications
+  // for testing purposes: cancel all notifications
 }
