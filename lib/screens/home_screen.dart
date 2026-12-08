@@ -57,6 +57,94 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _showDeveloperCreditSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: const BoxDecoration(
+                color: AppTheme.pinkSoft,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.favorite_rounded,
+                color: AppTheme.pink,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'মাতৃত্ব (Matritto)',
+              style: TextStyle(
+                color: AppTheme.navy,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Text(
+              'সংস্করণ ১.০.০',
+              style: TextStyle(color: Colors.blueGrey, fontSize: 13.5),
+            ),
+            const Divider(height: 24),
+            const Text(
+              'পরিকল্পনা ও উন্নয়নে',
+              style: TextStyle(color: Colors.blueGrey, fontSize: 13.5),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'এ. এইচ. এম. আজিমুল হক',
+              style: TextStyle(
+                color: AppTheme.navy,
+                fontSize: 18.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 2),
+            const Text(
+              'bsse0519@iit.du.ac.bd',
+              style: TextStyle(color: Color(0xFF475569), fontSize: 14),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppTheme.navySoftWhite,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'ভালোবাসা ও যত্নে নির্মিত ব্যক্তিগত মাতৃত্বকালীন সহায়ক অ্যাপ।',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppTheme.navy,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -74,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Container(
                   padding: const EdgeInsets.all(22),
                   decoration: const BoxDecoration(
-                    gradient: AppTheme.navySubtleGradient,
+                    color: AppTheme.navy,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -194,131 +282,165 @@ class _HomeScreenState extends State<HomeScreen> {
       (m) => m['week'] == currentWeek,
     );
 
-    return CustomScrollView(
-      slivers: [
-        SliverAppBar(
-          pinned: true,
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: AppTheme.navySubtleGradient,
-            ),
-          ),
-          title: const Row(
-            children: [
-              Icon(Icons.favorite_rounded, color: AppTheme.pink, size: 24),
-              SizedBox(width: 8),
-              Text(
-                'মাতৃত্ব',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          // ১. টপ বার ও ট্রাইমেস্টার কার্ড একীভূত মার্জড হেডার (নিচে রাউন্ড শেপ, কোনো আউটার প্যাডিং নেই)
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: AppTheme.heroHeaderGradient,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(30),
               ),
-            ],
-          ),
-          actions: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.notifications_rounded),
-                  tooltip: 'গুরুত্বপূর্ণ নোটিফিকেশন',
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => NotificationsScreen(
-                          lmpDate: _lmpDate!,
-                          currentWeek: currentWeek,
-                        ),
-                      ),
-                    );
-                  },
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.navy.withValues(alpha: 0.14),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
-                if (hasThisWeekNotice)
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      width: 9,
-                      height: 9,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.pink,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
               ],
             ),
-            IconButton(
-              icon: const Icon(Icons.calendar_month_rounded),
-              tooltip: 'তারিখ পরিবর্তন করুন',
-              onPressed: _pickLmpDate,
-            ),
-            const SizedBox(width: 4),
-          ],
-        ),
-
-        SliverPadding(
-          padding: const EdgeInsets.all(16),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              // ১. #000080 থেকে সামান্য ফেইড গ্রেডিয়েন্ট প্রোগ্রেস ও EDD কার্ড
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: AppTheme.navySubtleGradient,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.navy.withValues(alpha: 0.22),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 12, 22),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // টপ অ্যাপবার অংশ (অ্যাপের নাম + ইনফো + নোটিফিকেশন + ক্যালেন্ডার)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            progress['trimester'],
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
+                        const Row(
+                          children: [
+                            Icon(
+                              Icons.favorite_rounded,
+                              color: Color(0xFFF9A8D4),
+                              size: 24,
                             ),
-                          ),
+                            SizedBox(width: 8),
+                            Text(
+                              'মাতৃত্ব',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 22,
+                              ),
+                            ),
+                          ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.pink.withValues(alpha: 0.28),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            '${BanglaHelper.toBanglaNumber(todayDayNumber)}তম দিন',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(
+                                Icons.info_outline_rounded,
+                                color: Colors.white,
+                              ),
+                              tooltip: 'অ্যাপ ও ডেভেলপার পরিচিতি',
+                              onPressed: _showDeveloperCreditSheet,
                             ),
-                          ),
+                            Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.notifications_rounded,
+                                    color: Colors.white,
+                                  ),
+                                  tooltip: 'গুরুত্বপূর্ণ নোটিফিকেশন',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => NotificationsScreen(
+                                          lmpDate: _lmpDate!,
+                                          currentWeek: currentWeek,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                if (hasThisWeekNotice)
+                                  Positioned(
+                                    top: 11,
+                                    right: 11,
+                                    child: Container(
+                                      width: 9,
+                                      height: 9,
+                                      decoration: const BoxDecoration(
+                                        color: AppTheme.pink,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            IconButton(
+                              icon: const Icon(
+                                Icons.calendar_month_rounded,
+                                color: Colors.white,
+                              ),
+                              tooltip: 'তারিখ পরিবর্তন করুন',
+                              onPressed: _pickLmpDate,
+                            ),
+                          ],
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 14),
+
+                    // ট্রাইমেস্টার ব্যাজ ও আজকের দিন সংখ্যা
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              progress['trimester'],
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              '${BanglaHelper.toBanglaNumber(todayDayNumber)}তম দিন',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // চলতি সপ্তাহ ও দিন
                     Text(
                       '${BanglaHelper.toBanglaNumber(currentWeek)}তম সপ্তাহ, ${BanglaHelper.toBanglaNumber(currentDay)}য় দিন',
                       style: const TextStyle(
@@ -327,315 +449,336 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+
+                    const SizedBox(height: 12),
+
+                    // প্রোগ্রেস বার
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: LinearProgressIndicator(
+                          value: progress['progress'],
+                          backgroundColor: Colors.white.withValues(alpha: 0.35),
+                          color: AppTheme.pink,
+                          minHeight: 8,
+                        ),
+                      ),
+                    ),
+
                     const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: LinearProgressIndicator(
-                        value: progress['progress'],
-                        backgroundColor: Colors.white24,
-                        color: AppTheme.pink,
-                        minHeight: 8,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.event_available_rounded,
-                                color: Color(0xFFF9A8D4),
-                                size: 18,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'সম্ভাব্য তারিখ: ${BanglaHelper.formatBanglaDate(edd)}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            'বাকি ${BanglaHelper.toBanglaNumber(remainingDays)} দিন',
-                            style: const TextStyle(
-                              color: Color(0xFFF9A8D4),
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
-              const SizedBox(height: 18),
-
-              // ২. হাই-প্রায়োরিটি কার্ড: শিশুর বর্তমান আকার
-              InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => FetalDevelopmentScreen(
-                        initialWeek: currentWeek,
-                        todayPregnancyDay: todayDayNumber,
-                      ),
-                    ),
-                  );
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Colors.white, AppTheme.pinkSoft],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppTheme.pinkBorder, width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.pink.withValues(alpha: 0.08),
-                        blurRadius: 14,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(13),
-                            decoration: BoxDecoration(
-                              color: AppTheme.pink,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: const Icon(
-                              Icons.child_friendly_rounded,
-                              color: Colors.white,
-                              size: 32,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    // নিচের সাদার দিকে ফেইড অংশে EDD ও বাকি দিনের পরিষ্কার কার্ড
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
                               children: [
-                                const Text(
-                                  'শিশুর বর্তমান আকার',
-                                  style: TextStyle(
-                                    color: AppTheme.navy,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                const Icon(
+                                  Icons.event_available_rounded,
+                                  color: AppTheme.pink,
+                                  size: 18,
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(width: 6),
                                 Text(
-                                  weekInfo['size_comparison'] ?? '',
+                                  'সম্ভাব্য তারিখ: ${BanglaHelper.formatBanglaDate(edd)}',
                                   style: const TextStyle(
                                     color: AppTheme.navy,
-                                    fontSize: 20,
+                                    fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: AppTheme.pink,
-                            size: 17,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _MiniInfoChip(
-                              icon: Icons.straighten_rounded,
-                              text: 'দৈর্ঘ্য: ${weekInfo['length']}',
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _MiniInfoChip(
-                              icon: Icons.scale_rounded,
-                              text: 'ওজন: ${weekInfo['weight']}',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            'বিস্তারিত বিকাশ ও মায়ের পরামর্শ দেখুন',
-                            style: TextStyle(
-                              color: AppTheme.pink,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Icon(
-                            Icons.arrow_right_alt_rounded,
-                            color: AppTheme.pink,
-                            size: 19,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              // ৩. আজকের পরামর্শ কার্ড
-              InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          DailyAdviceScreen(todayDayNumber: todayDayNumber),
-                    ),
-                  );
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.navy.withValues(alpha: 0.05),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  gradient: AppTheme.navySubtleGradient,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(
-                                  Icons.lightbulb_rounded,
-                                  color: Colors.white,
-                                  size: 19,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              const Text(
-                                'আজকের পরামর্শ',
-                                style: TextStyle(
-                                  color: AppTheme.navy,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.pinkSoft,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppTheme.pinkBorder),
-                            ),
-                            child: Text(
-                              'দিন ${BanglaHelper.toBanglaNumber(todayDayNumber)}',
+                            Text(
+                              'বাকি ${BanglaHelper.toBanglaNumber(remainingDays)} দিন',
                               style: const TextStyle(
                                 color: AppTheme.pink,
-                                fontSize: 13,
+                                fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        todayAdvice['caption'] ?? '',
-                        style: const TextStyle(
-                          color: AppTheme.navy,
-                          fontSize: 17.5,
-                          fontWeight: FontWeight.bold,
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        todayAdvice['description'] ?? '',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF334155),
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            'সম্পূর্ণ পড়ুন ও অন্য দিনের পরামর্শ দেখুন',
-                            style: TextStyle(
-                              color: AppTheme.navy,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: AppTheme.navy,
-                            size: 13,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ]),
+            ),
           ),
-        ),
-      ],
+
+          // ২. নিচের বডি সেকশন (শিশুর বর্তমান আকার + আজকের পরামর্শ)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                // হাই-প্রায়োরিটি কার্ড: শিশুর বর্তমান আকার
+                InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FetalDevelopmentScreen(
+                          initialWeek: currentWeek,
+                          todayPregnancyDay: todayDayNumber,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Colors.white, AppTheme.pinkSoft],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppTheme.pinkBorder,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.pink.withValues(alpha: 0.08),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(13),
+                              decoration: BoxDecoration(
+                                color: AppTheme.pink,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: const Icon(
+                                Icons.child_friendly_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'শিশুর বর্তমান আকার',
+                                    style: TextStyle(
+                                      color: AppTheme.navy,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    weekInfo['size_comparison'] ?? '',
+                                    style: const TextStyle(
+                                      color: AppTheme.navy,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppTheme.pink,
+                              size: 17,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _MiniInfoChip(
+                                icon: Icons.straighten_rounded,
+                                text: 'দৈর্ঘ্য: ${weekInfo['length']}',
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _MiniInfoChip(
+                                icon: Icons.scale_rounded,
+                                text: 'ওজন: ${weekInfo['weight']}',
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              'বিস্তারিত বিকাশ ও মায়ের পরামর্শ দেখুন',
+                              style: TextStyle(
+                                color: AppTheme.pink,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_right_alt_rounded,
+                              color: AppTheme.pink,
+                              size: 19,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // আজকের পরামর্শ কার্ড
+                InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            DailyAdviceScreen(todayDayNumber: todayDayNumber),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.navy.withValues(alpha: 0.05),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.navy,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                    Icons.lightbulb_rounded,
+                                    color: Colors.white,
+                                    size: 19,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Text(
+                                  'আজকের পরামর্শ',
+                                  style: TextStyle(
+                                    color: AppTheme.navy,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.pinkSoft,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: AppTheme.pinkBorder),
+                              ),
+                              child: Text(
+                                'দিন ${BanglaHelper.toBanglaNumber(todayDayNumber)}',
+                                style: const TextStyle(
+                                  color: AppTheme.pink,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          todayAdvice['caption'] ?? '',
+                          style: const TextStyle(
+                            color: AppTheme.navy,
+                            fontSize: 17.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          todayAdvice['description'] ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF334155),
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              'সম্পূর্ণ পড়ুন ও অন্য দিনের পরামর্শ দেখুন',
+                              style: TextStyle(
+                                color: AppTheme.navy,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppTheme.navy,
+                              size: 13,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
