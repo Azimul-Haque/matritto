@@ -434,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(
-                              '${BanglaHelper.toBanglaNumber(todayDayNumber)}তম দিন',
+                              '${BanglaHelper.toBanglaOrdinal(todayDayNumber)} দিন',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13.5,
@@ -454,14 +454,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '${BanglaHelper.toBanglaOrdinal(todayDayNumber)} দিন',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
