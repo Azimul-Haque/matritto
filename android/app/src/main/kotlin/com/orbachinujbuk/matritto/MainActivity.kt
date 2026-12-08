@@ -1,4 +1,4 @@
-package com.orbachinujbuk.matritto.matritto
+package com.orbachinujbuk.matritto
 
 import io.flutter.embedding.android.FlutterActivity
 
