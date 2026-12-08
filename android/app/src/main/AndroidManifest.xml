@@ -15,7 +15,7 @@
     </queries>
 
     <application
-        android:label="মাতৃত্ব (Matritto)"
+        android:label="মাতৃত্ব - Matritto"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         
