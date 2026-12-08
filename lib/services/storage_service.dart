@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:async' as async;
 import 'dart:convert';
 import 'dart:core';
 
@@ -15,7 +16,7 @@ class StorageService {
   static const String _notifPrefsKey = 'notification_prefs';
 
   // LMP তারিখ সেভ ও লোড
-  static Future<void> saveLmpDate(DateTime date) async {
+  static async.Future<void> saveLmpDate(DateTime date) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lmpKey, date.toIso8601String());
   }
