@@ -14,6 +14,7 @@ class StorageService {
   static Future<void> saveLmpDate(DateTime date) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lmpKey, date.toIso8601String());
+    return;
   }
 
   static Future<DateTime?> getLmpDate() async {
