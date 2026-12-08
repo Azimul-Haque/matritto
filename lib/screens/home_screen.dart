@@ -153,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'মায়েদের সেবার উদ্দেশ্যে তৈরি এই অ্যাপটি আজীবন সম্পূর্ণ বিনামূল্যে—এতে কোনো বিজ্ঞাপন (Ads) বা সাবস্ক্রিপশন ফি নেই।',
+                          'মায়েদের সেবার উদ্দেশ্যে তৈরি এই অ্যাপটি সম্পূর্ণ বিনামূল্যে—এতে কোনো বিজ্ঞাপন (Ads) বা সাবস্ক্রিপশন ফি নেই।',
                           style: TextStyle(
                             color: AppTheme.navy,
                             fontSize: 13,
