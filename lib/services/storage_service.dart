@@ -59,7 +59,7 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kicksKey);
     if (raw == null) return [];
-    return List>.from(jsonDecode(raw));
+    return List<Map<String, dynamic>>.from(jsonDecode(raw));
   }
 
   static Future<void> addKickLog(Map<String, dynamic> log) async {
@@ -70,11 +70,11 @@ class StorageService {
   }
 
   // ওজন, রক্তচাপ ও চেকআপ লগ
-  static Future<List>> getHealthLogs() async {
+  static Future<List<Map<String, dynamic>>> getHealthLogs() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_healthLogsKey);
     if (raw == null) return [];
-    return List>.from(jsonDecode(raw));
+    return List<Map<String, dynamic>>.from(jsonDecode(raw));
   }
 
   static Future<void> addHealthLog(Map<String, dynamic> log) async {
@@ -85,7 +85,7 @@ class StorageService {
   }
 
   // হাসপাতালের ব্যাগ চেকলিস্ট
-  static Future> getHospitalBag() async {
+  static Future<Map<String, bool>> getHospitalBag() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_bagChecklistKey);
     if (raw == null) {
@@ -107,7 +107,7 @@ class StorageService {
   }
 
   // জরুরি যোগাযোগ নম্বর
-  static Future> getEmergencyContacts() async {
+  static Future<Map<String, String>> getEmergencyContacts() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_emergencyKey);
     if (raw == null) {
