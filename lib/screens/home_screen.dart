@@ -31,9 +31,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _initAppData() async {
-    await Future.wait([
+    await Future.wait(<Future<void>>[
       DataService.preloadAll(),
-      StorageService.getLmpDate().then((date) => _lmpDate = date),
+      StorageService.getLmpDate().then((DateTime? date) => _lmpDate = date),
     ]);
     if (mounted) {
       setState(() => _isLoading = false);
@@ -41,8 +41,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _pickLmpDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _lmpDate ?? now.subtract(const Duration(days: 60)),
       firstDate: now.subtract(const Duration(days: 290)),
@@ -55,94 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
       await NotificationService.schedulePregnancyNotifications(picked);
       setState(() => _lmpDate = picked);
     }
-  }
-
-  void _showDeveloperCreditSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 42,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: const BoxDecoration(
-                color: AppTheme.pinkSoft,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.favorite_rounded,
-                color: AppTheme.pink,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'মাতৃত্ব (Matritto)',
-              style: TextStyle(
-                color: AppTheme.navy,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const Text(
-              'সংস্করণ ১.০.০',
-              style: TextStyle(color: Colors.blueGrey, fontSize: 13.5),
-            ),
-            const Divider(height: 24),
-            const Text(
-              'পরিকল্পনা ও উন্নয়নে',
-              style: TextStyle(color: Colors.blueGrey, fontSize: 13.5),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'এ. এইচ. এম. আজিমুল হক',
-              style: TextStyle(
-                color: AppTheme.navy,
-                fontSize: 18.5,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 2),
-            const Text(
-              'bsse0519@iit.du.ac.bd',
-              style: TextStyle(color: Color(0xFF475569), fontSize: 14),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppTheme.navySoftWhite,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'ভালোবাসা ও যত্নে নির্মিত ব্যক্তিগত মাতৃত্বকালীন সহায়ক অ্যাপ।',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppTheme.navy,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
@@ -218,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final List<Widget> pages = [
+    final List<Widget> pages = <Widget>[
       _buildDashboardBody(),
       const KickCounterScreen(),
       const HealthLogScreen(),
@@ -232,7 +144,8 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFFCE7F3),
         elevation: 8,
-        onDestinationSelected: (idx) => setState(() => _selectedTabIndex = idx),
+        onDestinationSelected: (int idx) =>
+            setState(() => _selectedTabIndex = idx),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -253,12 +166,12 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'চেকআপ',
           ),
           NavigationDestination(
-            icon: Icon(Icons.medical_services_outlined),
+            icon: Icon(Icons.health_and_safety_outlined),
             selectedIcon: Icon(
-              Icons.medical_services_rounded,
+              Icons.health_and_safety_rounded,
               color: AppTheme.pink,
             ),
-            label: 'জরুরি ও ব্যাগ',
+            label: 'সহায়তা ও আরও',
           ),
         ],
       ),
@@ -266,26 +179,29 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDashboardBody() {
-    final progress = BanglaHelper.calculatePregnancyProgress(_lmpDate!);
-    final edd = BanglaHelper.calculateEDD(_lmpDate!);
+    final Map<String, dynamic> progress =
+        BanglaHelper.calculatePregnancyProgress(_lmpDate!);
+    final DateTime edd = BanglaHelper.calculateEDD(_lmpDate!);
     final int currentWeek = (progress['weeks'] as int).clamp(1, 40);
-    final int currentDay = progress['days'];
-    final int remainingDays = progress['remainingDays'];
+    final int currentDay = progress['days'] as int;
+    final int remainingDays = progress['remainingDays'] as int;
     final int todayDayNumber = ((progress['totalDays'] as int) + 1).clamp(
       1,
       280,
     );
 
-    final weekInfo = DataService.getWeekData(currentWeek);
-    final todayAdvice = DataService.getAdviceForDay(todayDayNumber);
+    final Map<String, dynamic> weekInfo = DataService.getWeekData(currentWeek);
+    final Map<String, dynamic> todayAdvice = DataService.getAdviceForDay(
+      todayDayNumber,
+    );
     final bool hasThisWeekNotice = DataService.milestones.any(
-      (m) => m['week'] == currentWeek,
+      (dynamic m) => m['week'] == currentWeek,
     );
 
     return SingleChildScrollView(
       child: Column(
         children: [
-          // ১. টপ বার ও ট্রাইমেস্টার কার্ড একীভূত মার্জড হেডার (নিচে রাউন্ড শেপ, কোনো আউটার প্যাডিং নেই)
+          // ১. টপ বার ও ট্রাইমেস্টার কার্ড একীভূত মার্জড হেডার
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
@@ -308,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // টপ অ্যাপবার অংশ (অ্যাপের নাম + ইনফো + নোটিফিকেশন + ক্যালেন্ডার)
+                    // টপ অ্যাপবার অংশ (ক্রেডিট আইকন ছাড়া পরিচ্ছন্ন বার)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -333,14 +249,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            IconButton(
-                              icon: const Icon(
-                                Icons.info_outline_rounded,
-                                color: Colors.white,
-                              ),
-                              tooltip: 'অ্যাপ ও ডেভেলপার পরিচিতি',
-                              onPressed: _showDeveloperCreditSheet,
-                            ),
                             Stack(
                               alignment: Alignment.center,
                               children: [
@@ -408,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
-                              progress['trimester'],
+                              progress['trimester'] as String,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13.5,
@@ -458,7 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(10),
                         child: LinearProgressIndicator(
-                          value: progress['progress'],
+                          value: progress['progress'] as double,
                           backgroundColor: Colors.white.withValues(alpha: 0.35),
                           color: AppTheme.pink,
                           minHeight: 8,
@@ -468,7 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const SizedBox(height: 14),
 
-                    // নিচের সাদার দিকে ফেইড অংশে EDD ও বাকি দিনের পরিষ্কার কার্ড
+                    // EDD ও বাকি দিনের ফ্রস্টেড বার
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: Container(
@@ -522,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // ২. নিচের বডি সেকশন (শিশুর বর্তমান আকার + আজকের পরামর্শ)
+          // ২. নিচের বডি সেকশন
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -547,7 +455,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Colors.white, AppTheme.pinkSoft],
+                        colors: <Color>[Colors.white, AppTheme.pinkSoft],
                       ),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
