@@ -210,7 +210,21 @@ class _HomeScreenState extends State<HomeScreen> {
       const ChecklistEmergencyScreen(),
     ];
 
-    return Scaffold(
+      return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) async {
+        if (didPop) return;
+
+        // যদি হোম ট্যাব (index 0) ছাড়া অন্য কোনো ট্যাবে থাকে, তবে হোমে ফিরিয়ে আনবে
+        if (_selectedTabIndex != 0) {
+          setState(() => _selectedTabIndex = 0);
+          return;
+        }
+
+        // হোম ট্যাবে থাকলে অ্যাপ বন্ধ করার অনুমতি চাইবে
+        await _showExitConfirmationDialog();
+      },
+      child: Scaffold(
       body: pages[_selectedTabIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTabIndex,
