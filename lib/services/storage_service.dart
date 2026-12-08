@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
+  const StorageService._();
+
   static const String _lmpKey = 'lmp_date';
   static const String _kicksKey = 'kick_logs';
   static const String _healthLogsKey = 'health_logs';
@@ -25,10 +27,14 @@ class StorageService {
   static Future<List>> getKickLogs() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_kicksKey);
-    if (raw == null) return >[];
-    final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+    if (raw == null || raw.isEmpty) return >[];
+
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is! List) return >[];
+
     return decoded
-        .map((dynamic e) => Map<String, dynamic>.from(e as Map))
+        .whereType>()
+        .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
         .toList();
   }
 
@@ -52,10 +58,14 @@ class StorageService {
   static Future<List>> getHealthLogs() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_healthLogsKey);
-    if (raw == null) return >[];
-    final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+    if (raw == null || raw.isEmpty) return >[];
+
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is! List) return >[];
+
     return decoded
-        .map((dynamic e) => Map<String, dynamic>.from(e as Map))
+        .whereType>()
+        .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
         .toList();
   }
 
@@ -89,7 +99,7 @@ class StorageService {
   static Future> getHospitalBag() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_bagChecklistKey);
-    if (raw == null) {
+    if (raw == null || raw.isEmpty) {
       return <String, bool>{
         'মায়ের জাতীয় পরিচয়পত্র ও প্রেসক্রিপশন ফাইল': false,
         'মায়ের জন্য আরামদায়ক সুতির কাপড় ও ওড়না': false,
@@ -99,7 +109,11 @@ class StorageService {
         'মোবাইল চার্জার ও প্রয়োজনীয় নগদ টাকা': false,
       };
     }
-    return Map<String, bool>.from(jsonDecode(raw) as Map);
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is! Map) return <String, bool>{};
+    return decoded.map(
+      (dynamic k, dynamic v) => MapEntry<String, bool>(k.toString(), v == true),
+    );
   }
 
   static Future<void> saveHospitalBag(Map<String, bool> bag) async {
@@ -111,7 +125,7 @@ class StorageService {
   static Future> getEmergencyContacts() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_emergencyKey);
-    if (raw == null) {
+    if (raw == null || raw.isEmpty) {
       return <String, String>{
         'doctorName': 'ডা. গাইনি বিশেষজ্ঞ',
         'doctorPhone': '01700000000',
@@ -119,7 +133,12 @@ class StorageService {
         'hospitalPhone': '999',
       };
     }
-    return Map<String, String>.from(jsonDecode(raw) as Map);
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is! Map) return <String, String>{};
+    return decoded.map(
+      (dynamic k, dynamic v) =>
+          MapEntry<String, String>(k.toString(), v?.toString() ?? ''),
+    );
   }
 
   static Future<void> saveEmergencyContacts(
