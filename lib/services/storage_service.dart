@@ -23,11 +23,11 @@ class StorageService {
   }
 
   // কিক কাউন্টার লগ (যোগ ও ডিলিট)
-  static Future<List<Map<String, dynamic>>> getKickLogs() async {
+  static Future<List>> getKickLogs() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kicksKey);
     if (raw == null) return [];
-    return List<Map<String, dynamic>>.from(jsonDecode(raw));
+    return List>.from(jsonDecode(raw));
   }
 
   static Future<void> addKickLog(Map<String, dynamic> log) async {
@@ -117,9 +117,9 @@ class StorageService {
     return Map<String, String>.from(jsonDecode(raw));
   }
 
-  static Future<bool> saveEmergencyContacts(
+  static Future<void> saveEmergencyContacts(
       Map<String, String> contacts) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.setString(_emergencyKey, jsonEncode(contacts));
+    await prefs.setString(_emergencyKey, jsonEncode(contacts));
   }
 }
