@@ -250,7 +250,8 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
         totalCount == 0 ? 0.0 : checkedCount / totalCount;
     final int percent = (progressRatio * 100).round();
 
-    final List> filteredItems = _selectedCategory == 'সব'
+    final List<Map<String, dynamic>> filteredItems =
+      _selectedCategory == 'সব'
         ? _bagItems
         : _bagItems
             .where(
