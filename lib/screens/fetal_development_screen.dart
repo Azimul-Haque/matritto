@@ -139,7 +139,7 @@ class _FetalDevelopmentScreenState extends State<FetalDevelopmentScreen> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                'আজ ${BanglaHelper.toBanglaNumber(widget.todayPregnancyDay)}তম দিন',
+                                'আজ ${BanglaHelper.toBanglaOrdinal(widget.todayPregnancyDay)} দিন',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
