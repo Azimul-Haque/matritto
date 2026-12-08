@@ -9,8 +9,9 @@ class StorageService {
   static const String _lmpKey = 'lmp_date';
   static const String _kicksKey = 'kick_logs';
   static const String _healthLogsKey = 'health_logs';
-  static const String _bagChecklistKey = 'hospital_bag';
+  static const String _bagChecklistKey = 'smart_hospital_bag_v2';
   static const String _emergencyKey = 'emergency_contacts';
+  static const String _notifPrefsKey = 'notification_prefs';
 
   // LMP তারিখ সেভ ও লোড
   static Future<void> saveLmpDate(DateTime date) async {
@@ -26,29 +27,29 @@ class StorageService {
   }
 
   // কিক কাউন্টার লগ (যোগ ও ডিলিট)
-  static Future<List<Map<String, dynamic>>> getKickLogs() async {
+  static Future<List>> getKickLogs() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_kicksKey);
-    if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
+    if (raw == null || raw.isEmpty) return >[];
 
     final dynamic decoded = jsonDecode(raw);
-    if (decoded is! List) return <Map<String, dynamic>>[];
+    if (decoded is! List) return >[];
 
     return decoded
-        .whereType<Map<dynamic, dynamic>>()
+        .whereType>()
         .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
         .toList();
   }
 
   static Future<void> addKickLog(Map<String, dynamic> log) async {
-    final List<Map<String, dynamic>> logs = await getKickLogs();
+    final List> logs = await getKickLogs();
     logs.insert(0, log);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kicksKey, jsonEncode(logs));
   }
 
   static Future<void> deleteKickLog(int index) async {
-    final List<Map<String, dynamic>> logs = await getKickLogs();
+    final List> logs = await getKickLogs();
     if (index >= 0 && index < logs.length) {
       logs.removeAt(index);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -57,22 +58,22 @@ class StorageService {
   }
 
   // ওজন, রক্তচাপ ও চেকআপ লগ (যোগ, এডিট ও ডিলিট)
-  static Future<List<Map<String, dynamic>>> getHealthLogs() async {
+  static Future<List>> getHealthLogs() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_healthLogsKey);
-    if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
+    if (raw == null || raw.isEmpty) return >[];
 
     final dynamic decoded = jsonDecode(raw);
-    if (decoded is! List) return <Map<String, dynamic>>[];
+    if (decoded is! List) return >[];
 
     return decoded
-        .whereType<Map<dynamic, dynamic>>()
+        .whereType>()
         .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
         .toList();
   }
 
   static Future<void> addHealthLog(Map<String, dynamic> log) async {
-    final List<Map<String, dynamic>> logs = await getHealthLogs();
+    final List> logs = await getHealthLogs();
     logs.insert(0, log);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_healthLogsKey, jsonEncode(logs));
@@ -82,7 +83,7 @@ class StorageService {
     int index,
     Map<String, dynamic> updatedLog,
   ) async {
-    final List<Map<String, dynamic>> logs = await getHealthLogs();
+    final List> logs = await getHealthLogs();
     if (index >= 0 && index < logs.length) {
       logs[index] = updatedLog;
       final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -91,7 +92,7 @@ class StorageService {
   }
 
   static Future<void> deleteHealthLog(int index) async {
-    final List<Map<String, dynamic>> logs = await getHealthLogs();
+    final List> logs = await getHealthLogs();
     if (index >= 0 && index < logs.length) {
       logs.removeAt(index);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -99,34 +100,107 @@ class StorageService {
     }
   }
 
-  // হাসপাতালের ব্যাগ চেকলিস্ট
-  static Future<Map<String, bool>> getHospitalBag() async {
+  // স্মার্ট হাসপাতালের ব্যাগ চেকলিস্ট
+  static Future<List>> getSmartHospitalBag() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_bagChecklistKey);
     if (raw == null || raw.isEmpty) {
+      return >[
+        <String, dynamic>{
+          'id': '1',
+          'title': 'মায়ের জাতীয় পরিচয়পত্র ও প্রেসক্রিপশন ফাইল',
+          'category': 'কাগজপত্র',
+          'checked': false,
+          'isCustom': false,
+        },
+        <String, dynamic>{
+          'id': '2',
+          'title': 'সর্বশেষ আল্ট্রাসনোগ্রাম ও রক্তের রিপোর্ট',
+          'category': 'কাগজপত্র',
+          'checked': false,
+          'isCustom': false,
+        },
+        <String, dynamic>{
+          'id': '3',
+          'title': 'মায়ের জন্য আরামদায়ক সুতির কাপড় ও ওড়না',
+          'category': 'মায়ের জন্য',
+          'checked': false,
+          'isCustom': false,
+        },
+        <String, dynamic>{
+          'id': '4',
+          'title': 'ম্যাটারনিটি প্যাড, তোয়ালে ও স্যান্ডেল',
+          'category': 'মায়ের জন্য',
+          'checked': false,
+          'isCustom': false,
+        },
+        <String, dynamic>{
+          'id': '5',
+          'title': 'নবজাতকের জন্য নরম সুতির কাঁথা ও পোশাক',
+          'category': 'নবজাতকের জন্য',
+          'checked': false,
+          'isCustom': false,
+        },
+        <String, dynamic>{
+          'id': '6',
+          'title': 'নবজাতকের ডায়াপার, ওয়াইপস ও নরম তোয়ালে',
+          'category': 'নবজাতকের জন্য',
+          'checked': false,
+          'isCustom': false,
+        },
+        <String, dynamic>{
+          'id': '7',
+          'title': 'মোবাইল চার্জার ও প্রয়োজনীয় নগদ টাকা',
+          'category': 'কাগজপত্র',
+          'checked': false,
+          'isCustom': false,
+        },
+      ];
+    }
+    final dynamic decoded = jsonDecode(raw);
+    if (decoded is! List) return >[];
+    return decoded
+        .whereType>()
+        .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
+        .toList();
+  }
+
+  static Future<void> saveSmartHospitalBag(
+      List> items) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_bagChecklistKey, jsonEncode(items));
+  }
+
+  // নোটিফিকেশন সেটিংস
+  static Future> getNotificationPrefs() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? raw = prefs.getString(_notifPrefsKey);
+    if (raw == null || raw.isEmpty) {
       return <String, bool>{
-        'মায়ের জাতীয় পরিচয়পত্র ও প্রেসক্রিপশন ফাইল': false,
-        'মায়ের জন্য আরামদায়ক সুতির কাপড় ও ওড়না': false,
-        'নবজাতকের জন্য নরম সুতির কাঁথা ও পোশাক': false,
-        'নবজাতকের ডায়াপার ও ওয়াইপস': false,
-        'স্যানিটারি প্যাড ও তোয়ালে': false,
-        'মোবাইল চার্জার ও প্রয়োজনীয় নগদ টাকা': false,
+        'milestoneAlerts': true,
+        'dailyAdviceReminder': true,
       };
     }
     final dynamic decoded = jsonDecode(raw);
-    if (decoded is! Map) return <String, bool>{};
-    return decoded.map(
-      (dynamic k, dynamic v) => MapEntry<String, bool>(k.toString(), v == true),
-    );
+    if (decoded is! Map) {
+      return <String, bool>{
+        'milestoneAlerts': true,
+        'dailyAdviceReminder': true,
+      };
+    }
+    return <String, bool>{
+      'milestoneAlerts': decoded['milestoneAlerts'] != false,
+      'dailyAdviceReminder': decoded['dailyAdviceReminder'] != false,
+    };
   }
 
-  static Future<void> saveHospitalBag(Map<String, bool> bag) async {
+  static Future<void> saveNotificationPrefs(Map<String, bool> prefsMap) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_bagChecklistKey, jsonEncode(bag));
+    await prefs.setString(_notifPrefsKey, jsonEncode(prefsMap));
   }
 
   // জরুরি যোগাযোগ নম্বর
-  static Future<Map<String, String>> getEmergencyContacts() async {
+  static Future> getEmergencyContacts() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_emergencyKey);
     if (raw == null || raw.isEmpty) {
