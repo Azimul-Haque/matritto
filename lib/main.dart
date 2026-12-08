@@ -16,11 +16,6 @@ class MaaTrackerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseTheme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: Colors.pink),
-      useMaterial3: true,
-    );
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'মা ও শিশু ট্র্যাকার',
