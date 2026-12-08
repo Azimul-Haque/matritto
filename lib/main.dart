@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'screens/home_screen.dart';
 import 'services/notification_service.dart';
+import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,9 +16,6 @@ class MatrittoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const royalNavy = Color(0xFF1E3A8A);
-    const pinkColor = Color(0xFFEC4899);
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'মাতৃত্ব',
@@ -29,20 +26,7 @@ class MatrittoApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: GoogleFonts.hindSiliguri().fontFamily,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: pinkColor,
-          primary: pinkColor,
-          secondary: royalNavy,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: royalNavy,
-          foregroundColor: Colors.white,
-          elevation: 0,
-        ),
-      ),
+      theme: AppTheme.lightTheme,
       home: const HomeScreen(),
     );
   }
