@@ -31,11 +31,10 @@ class MaaTrackerApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: baseTheme.copyWith(
-        textTheme: GoogleFonts.hindSiliguriTextTheme().apply(
-          bodyColor: Colors.black87,
-          displayColor: Colors.black87,
-        ),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.pink),
+        useMaterial3: true,
+        fontFamily: GoogleFonts.hindSiliguri().fontFamily,
       ),
       home: const HomeScreen(),
     );
