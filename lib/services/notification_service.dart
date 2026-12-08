@@ -15,7 +15,8 @@ class NotificationService {
     );
     const settings = InitializationSettings(android: androidSettings);
 
-    await _notifications.initialize(settings);
+    // v23+ অনুযায়ী settings এখন named parameter
+    await _notifications.initialize(settings: settings);
 
     // অ্যান্ড্রয়েড ১৩+ নোটিফিকেশন পারমিশন চাওয়া
     await _notifications
@@ -54,15 +55,14 @@ class NotificationService {
       priority: Priority.high,
     );
 
+    // v23+ অনুযায়ী সব প্যারামিটার named এবং uiLocalNotificationDateInterpretation বাদ দেওয়া হয়েছে
     await _notifications.zonedSchedule(
-      1,
-      'ওষুধ ও ভিটামিনের সময় হয়েছে 💊',
-      'আজকের আয়রন, ক্যালসিয়াম এবং পর্যাপ্ত পানি পান করা হয়েছে তো?',
-      scheduledDate,
-      const NotificationDetails(android: androidDetails),
+      id: 1,
+      title: 'ওষুধ ও ভিটামিনের সময় হয়েছে 💊',
+      body: 'আজকের আয়রন, ক্যালসিয়াম এবং পর্যাপ্ত পানি পান করা হয়েছে তো?',
+      scheduledDate: scheduledDate,
+      notificationDetails: const NotificationDetails(android: androidDetails),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
