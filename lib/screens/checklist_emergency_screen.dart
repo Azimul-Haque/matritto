@@ -625,6 +625,45 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                   onChanged: (bool val) =>
                       _toggleNotificationSetting('dailyAdviceReminder', val),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(
+                    Icons.notifications_paused_outlined,
+                    color: AppTheme.navy,
+                  ),
+                  title: const Text(
+                    'নোটিফিকেশন পরীক্ষা করুন',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'বাটনে চেপে অ্যাপটি মিনিমাইজ করুন—১০ সেকেন্ড পর নোটিফিকেশন আসবে',
+                  ),
+                  trailing: FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.pinkSoft,
+                      foregroundColor: AppTheme.pink,
+                    ),
+                    onPressed: () async {
+                      await NotificationService.showInstantTestNotification();
+                      await NotificationService.schedule10SecondTestNotification();
+                      final int count =
+                          await NotificationService.getPendingNotificationCount();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'টেস্ট পাঠানো হয়েছে (মোট শিডিউলড: ${BanglaHelper.toBanglaNumber(count)}টি)',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    child: const Text(
+                      'টেস্ট',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
