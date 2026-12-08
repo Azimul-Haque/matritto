@@ -14,7 +14,7 @@ class ChecklistEmergencyScreen extends StatefulWidget {
 }
 
 class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
-  List> _bagItems = [];
+  List<Map<String, dynamic>> _bagItems = <Map<String, dynamic>>[];
   Map<String, String> _contacts = <String, String>{};
   Map<String, bool> _notifPrefs = <String, bool>{
     'milestoneAlerts': true,
@@ -36,7 +36,7 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
   }
 
   Future<void> _loadData() async {
-    final List> bag =
+    final List<Map<String, dynamic>> bag =
         await StorageService.getSmartHospitalBag();
     final Map<String, String> contacts =
         await StorageService.getEmergencyContacts();
@@ -193,8 +193,8 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                 final String text = titleController.text.trim();
                 if (text.isEmpty) return;
 
-                final List> updated =
-                    List>.from(_bagItems);
+                final List<Map<String, dynamic>> updated =
+                  List<Map<String, dynamic>>.from(_bagItems);
                 updated.add(<String, dynamic>{
                   'id': DateTime.now().millisecondsSinceEpoch.toString(),
                   'title': text,
