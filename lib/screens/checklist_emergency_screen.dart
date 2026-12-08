@@ -715,15 +715,7 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 6),
-                      Text(
-                        'পরিকল্পনা ও উন্নয়নে',
-                        style: TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      SizedBox(height: 2),
                       Text(
                         'এ. এইচ. এম. আজিমুল হক',
                         style: TextStyle(
@@ -732,26 +724,12 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 3),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.mail_outline_rounded,
-                            size: 14,
-                            color: Color(0xFF475569),
-                          ),
-                          SizedBox(width: 5),
-                          Expanded(
-                            child: Text(
-                              'bsse0519@iit.du.ac.bd',
-                              style: TextStyle(
-                                color: Color(0xFF475569),
-                                fontSize: 13.5,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'bsse0519@iit.du.ac.bd',
+                        style: TextStyle(
+                          color: Color(0xFF475569),
+                          fontSize: 13.5,
+                        ),
                       ),
                     ],
                   ),
