@@ -450,7 +450,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // চলতি সপ্তাহ ও দিন
                     Text(
-                      '${BanglaHelper.toBanglaNumber(currentWeek)}তম সপ্তাহ, ${BanglaHelper.toBanglaNumber(currentDay)}য় দিন',
+                      currentDay == 0
+                          ? '${BanglaHelper.toBanglaOrdinal(currentWeek)} সপ্তাহ'
+                          : '${BanglaHelper.toBanglaOrdinal(currentWeek)} সপ্তাহ, ${BanglaHelper.toBanglaOrdinal(currentDay)} দিন',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 28,
