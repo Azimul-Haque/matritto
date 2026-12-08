@@ -111,6 +111,7 @@ class NotificationService {
 
   // for testing purposes: cancel all notifications
   // for testing purposes: cancel all notifications
+  // for testing purposes: cancel all notifications
   // ১. তাৎক্ষণিক টেস্ট নোটিফিকেশন
   static Future<void> showInstantTestNotification() async {
     const AndroidNotificationDetails androidDetails =
@@ -158,6 +159,7 @@ class NotificationService {
         .pendingNotificationRequests();
     return pending.length;
   }
+  // for testing purposes: cancel all notifications
   // for testing purposes: cancel all notifications
   // for testing purposes: cancel all notifications
 }
