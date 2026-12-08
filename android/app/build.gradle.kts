@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.orbachinujbuk.matritto.matritto"
+    namespace = "com.orbachinujbuk.matritto"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
