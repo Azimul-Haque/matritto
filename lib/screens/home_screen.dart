@@ -35,6 +35,9 @@ class _HomeScreenState extends State<HomeScreen> {
     await Future.wait(<Future<void>>[
       DataService.preloadAll(),
       StorageService.getLmpDate().then((DateTime? date) => _lmpDate = date),
+      StorageService.getLastSeenNoticeWeek().then(
+        (int week) => _lastSeenNoticeWeek = week,
+      ),
     ]);
     if (mounted) {
       setState(() => _isLoading = false);
