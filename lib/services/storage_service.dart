@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
@@ -26,29 +27,29 @@ class StorageService {
   }
 
   // কিক কাউন্টার লগ (যোগ ও ডিলিট)
-  static Future<List>> getKickLogs() async {
+  static Future<List<Map<String, dynamic>>> getKickLogs() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_kicksKey);
-    if (raw == null || raw.isEmpty) return >[];
+    if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
 
     final dynamic decoded = jsonDecode(raw);
-    if (decoded is! List) return >[];
+    if (decoded is! List) return <Map<String, dynamic>>[];
 
     return decoded
-        .whereType>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
         .toList();
   }
 
   static Future<void> addKickLog(Map<String, dynamic> log) async {
-    final List> logs = await getKickLogs();
+    final List<Map<String, dynamic>> logs = await getKickLogs();
     logs.insert(0, log);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kicksKey, jsonEncode(logs));
   }
 
   static Future<void> deleteKickLog(int index) async {
-    final List> logs = await getKickLogs();
+    final List<Map<String, dynamic>> logs = await getKickLogs();
     if (index >= 0 && index < logs.length) {
       logs.removeAt(index);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -57,30 +58,32 @@ class StorageService {
   }
 
   // ওজন, রক্তচাপ ও চেকআপ লগ (যোগ, এডিট ও ডিলিট)
-  static Future<List>> getHealthLogs() async {
+  static Future<List<Map<String, dynamic>>> getHealthLogs() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_healthLogsKey);
-    if (raw == null || raw.isEmpty) return >[];
+    if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
 
     final dynamic decoded = jsonDecode(raw);
-    if (decoded is! List) return >[];
+    if (decoded is! List) return <Map<String, dynamic>>[];
 
     return decoded
-        .whereType>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
         .toList();
   }
 
   static Future<void> addHealthLog(Map<String, dynamic> log) async {
-    final List> logs = await getHealthLogs();
+    final List<Map<String, dynamic>> logs = await getHealthLogs();
     logs.insert(0, log);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_healthLogsKey, jsonEncode(logs));
   }
 
   static Future<void> updateHealthLog(
-      int index, Map<String, dynamic> updatedLog) async {
-    final List> logs = await getHealthLogs();
+    int index,
+    Map<String, dynamic> updatedLog,
+  ) async {
+    final List<Map<String, dynamic>> logs = await getHealthLogs();
     if (index >= 0 && index < logs.length) {
       logs[index] = updatedLog;
       final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -89,7 +92,7 @@ class StorageService {
   }
 
   static Future<void> deleteHealthLog(int index) async {
-    final List> logs = await getHealthLogs();
+    final List<Map<String, dynamic>> logs = await getHealthLogs();
     if (index >= 0 && index < logs.length) {
       logs.removeAt(index);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -98,7 +101,7 @@ class StorageService {
   }
 
   // হাসপাতালের ব্যাগ চেকলিস্ট
-  static Future> getHospitalBag() async {
+  static Future<Map<String, bool>> getHospitalBag() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_bagChecklistKey);
     if (raw == null || raw.isEmpty) {
@@ -124,7 +127,7 @@ class StorageService {
   }
 
   // জরুরি যোগাযোগ নম্বর
-  static Future> getEmergencyContacts() async {
+  static Future<Map<String, String>> getEmergencyContacts() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_emergencyKey);
     if (raw == null || raw.isEmpty) {
@@ -144,7 +147,8 @@ class StorageService {
   }
 
   static Future<void> saveEmergencyContacts(
-      Map<String, String> contacts) async {
+    Map<String, String> contacts,
+  ) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_emergencyKey, jsonEncode(contacts));
   }
