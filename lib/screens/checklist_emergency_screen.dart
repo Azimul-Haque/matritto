@@ -162,9 +162,8 @@ class _ChecklistEmergencyScreenState extends State<ChecklistEmergencyScreen> {
               title: Text(item),
               value: _bagItems[item],
               activeColor: Colors.pink,
-              onChanged: (val) async {
+              onChanged: (val) {
                 setState(() => _bagItems[item] = val ?? false);
-                await StorageService.saveHospitalBag(_bagItems);
               },
             );
           }),
