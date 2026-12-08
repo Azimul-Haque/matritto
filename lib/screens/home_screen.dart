@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final DateTime now = DateTime.now();
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _lmpDate ?? now.subtract(const Duration(days: 30)),
+      initialDate: _lmpDate ?? now.subtract(const Duration(days: 40)),
       firstDate: now.subtract(const Duration(days: 290)),
       lastDate: now,
       helpText: 'শেষ মাসিকের প্রথম দিন নির্বাচন করুন',
