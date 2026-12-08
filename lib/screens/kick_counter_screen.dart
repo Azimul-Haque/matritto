@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/storage_service.dart';
 import '../utils/bangla_helper.dart';
 
@@ -12,7 +13,7 @@ class KickCounterScreen extends StatefulWidget {
 class _KickCounterScreenState extends State<KickCounterScreen> {
   int _currentKicks = 0;
   DateTime? _startTime;
-  List> _logs = [];
+  List<Map<String, dynamic>> _logs = [];
 
   @override
   void initState() {
@@ -63,7 +64,9 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
           children: [
             Card(
               elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -86,13 +89,17 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                               color: Colors.pink.withOpacity(0.3),
                               blurRadius: 12,
                               spreadRadius: 4,
-                            )
+                            ),
                           ],
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.child_care, color: Colors.white, size: 40),
+                            const Icon(
+                              Icons.child_care,
+                              color: Colors.white,
+                              size: 40,
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               '${BanglaHelper.toBanglaNumber(_currentKicks)} বার',
@@ -146,7 +153,10 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                         final item = _logs[index];
                         return Card(
                           child: ListTile(
-                            leading: const Icon(Icons.favorite, color: Colors.pink),
+                            leading: const Icon(
+                              Icons.favorite,
+                              color: Colors.pink,
+                            ),
                             title: Text(
                               '${BanglaHelper.toBanglaNumber(item['kicks'])} বার নড়াচড়া (${BanglaHelper.toBanglaNumber(item['minutes'])} মিনিটে)',
                             ),
