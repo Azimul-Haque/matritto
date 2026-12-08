@@ -477,8 +477,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.88),
+                          color: Colors.white.withValues(alpha: 0.13),
                           borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.18),
+                          ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -487,16 +490,16 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 const Icon(
                                   Icons.event_available_rounded,
-                                  color: AppTheme.pink,
+                                  color: Color(0xFFF9A8D4),
                                   size: 18,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'সম্ভাব্য তারিখ: ${BanglaHelper.formatBanglaDate(edd)}',
                                   style: const TextStyle(
-                                    color: AppTheme.navy,
+                                    color: Colors.white,
                                     fontSize: 13.5,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
@@ -504,7 +507,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               'বাকি ${BanglaHelper.toBanglaNumber(remainingDays)} দিন',
                               style: const TextStyle(
-                                color: AppTheme.pink,
+                                color: Color(0xFFF9A8D4),
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                               ),
