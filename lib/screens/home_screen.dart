@@ -202,9 +202,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final Map<String, dynamic> todayAdvice = DataService.getAdviceForDay(
       todayDayNumber,
     );
-    final bool hasThisWeekNotice = DataService.milestones.any(
-      (dynamic m) => m['week'] == currentWeek,
-    );
+    final bool hasThisWeekNotice =
+        _lastSeenNoticeWeek < currentWeek &&
+        DataService.milestones.any((dynamic m) => m['week'] == currentWeek);
 
     return SingleChildScrollView(
       child: Column(
