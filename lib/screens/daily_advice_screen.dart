@@ -118,7 +118,7 @@ class _DailyAdviceScreenState extends State<DailyAdviceScreen> {
                           Column(
                             children: [
                               Text(
-                                '${BanglaHelper.toBanglaNumber(_selectedDay)}তম দিন (মোট ২৮০ দিন)',
+                                '${BanglaHelper.toBanglaOrdinal(_selectedDay)} দিন (মোট ২৮০ দিন)',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 21,
@@ -127,7 +127,7 @@ class _DailyAdviceScreenState extends State<DailyAdviceScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${BanglaHelper.toBanglaNumber(weekOfDay)}তম সপ্তাহের পরামর্শ',
+                                '${BanglaHelper.toBanglaOrdinal(weekOfDay)} সপ্তাহের পরামর্শ',
                                 style: const TextStyle(
                                   color: Color(0xFFF9A8D4),
                                   fontSize: 14,
