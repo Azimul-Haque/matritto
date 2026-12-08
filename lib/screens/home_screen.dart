@@ -57,7 +57,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (picked != null) {
       await StorageService.saveLmpDate(picked);
       await NotificationService.schedulePregnancyNotifications(picked);
-      setState(() => _lmpDate = picked);
+      await StorageService.setLastSeenNoticeWeek(0);
+      setState(() {
+        _lmpDate = picked;
+        _lastSeenNoticeWeek = 0;
+      });
     }
   }
 
