@@ -460,16 +460,36 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const SizedBox(height: 12),
 
-                    // প্রোগ্রেস বার
+                    // অ্যানিমেটেড প্রোগ্রেস বার
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(10),
-                        child: LinearProgressIndicator(
-                          value: progress['progress'] as double,
-                          backgroundColor: Colors.white.withValues(alpha: 0.35),
-                          color: AppTheme.pink,
-                          minHeight: 8,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(
+                            begin: 0.0,
+                            end: (progress['progress'] as double).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                          ),
+                          duration: const Duration(milliseconds: 900),
+                          curve: Curves.easeOutCubic,
+                          builder:
+                              (
+                                BuildContext context,
+                                double animatedValue,
+                                Widget? child,
+                              ) {
+                                return LinearProgressIndicator(
+                                  value: animatedValue,
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  color: AppTheme.pink,
+                                  minHeight: 8,
+                                );
+                              },
                         ),
                       ),
                     ),
