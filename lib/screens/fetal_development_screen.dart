@@ -176,7 +176,7 @@ class _FetalDevelopmentScreenState extends State<FetalDevelopmentScreen> {
                           Column(
                             children: [
                               Text(
-                                '${BanglaHelper.toBanglaNumber(_selectedWeek)}তম সপ্তাহ',
+                                '${BanglaHelper.toBanglaOrdinal(_selectedWeek)} সপ্তাহ',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 25,
